@@ -1,0 +1,91 @@
+body {
+    font-family: 'Roboto', sans-serif;
+    background: white;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    width: 1500px;
+    height: 1300px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+h1 {
+    margin: 0;
+}
+
+.subtitle {
+    margin-top: 5px;
+    color: #555;
+}
+
+.navbar {
+    margin-top: 20px;
+}
+
+.navbar button {
+    background: #d18d42;
+    border: 2px solid #000;
+    padding: 10px 20px;
+    margin-right: 5px;
+    cursor: pointer;
+}
+
+.navbar button:hover {
+    color: #fff;
+    border-color: #fff;
+}
+
+.searchbar {
+    margin-top: 10px;
+}
+
+.searchbar input {
+    width: 300px;
+    padding: 5px;
+    border: 2px solid #000;
+}
+
+.go-btn {
+    padding: 5px 10px;
+    border: 2px solid #000;
+    background: black;
+    color: white;
+    cursor: pointer;
+}
+
+.go-btn:hover {
+    opacity: 0.5;
+}
+
+.article {
+    margin-top: 40px;
+}
+
+.article .date {
+    color: #555;
+}
+
+.article .title {
+    margin: 5px 0;
+    cursor: pointer;
+}
+
+.article .title:hover {
+    color: #0000FF;
+}
+
+.article img {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    max-width: 600px;
+}
+
+.next {
+    margin-top: 20px;
+    text-align: right;
+    cursor: pointer;
+}
