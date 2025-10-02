@@ -1,32 +1,55 @@
 body {
-    font-family: Arial, sans-serif;
+    font-family: Arial;
     width: 1490px;
     height: 1250px;
     margin: 0 auto;
     background: white;
-    padding: 20px;
+    padding: 0px;
 }
 
-/* topbar  */
+/*  topbar  */
 .topbar {
     display: flex;
     justify-content: space-between;
-    padding: 10px 20px;
+    padding: 20px 100px;
     font-size: 14px;
 }
 .topbar a {
     margin-left: 15px;
     text-decoration: none;
-    color: #000;
-}
-.app-btn {
-    background: #0071c2;
-    color: #fff;
-    padding: 5px 10px;
-    border-radius: 15px;
+    color: black;
 }
 
-/* Banner */
+.chevron-down {
+  transform: rotate(-90deg); 
+  width: 20px;   
+  height: 20px;
+  margin-left: -5px;
+  margin-bottom: -5px;
+
+}
+
+.download-icon {
+  width: 16px;   
+  height: 16px;
+}
+
+.topbar a.app-btn {
+    display: inline-flex;             
+    align-items: center;              
+    gap: 3px;                         
+    color: #1DA1F2;                    
+    border: 1px solid #ccc ;         
+    border-radius: 20px;              
+    padding: 5px 12px;                 
+}
+
+.app-btn:hover {
+    background-color: #f0f8ff;
+}
+
+
+/* Banner Picture*/
 .banner {
     background: url("assets/header.png") no-repeat center center/cover;
     height: 300px;
