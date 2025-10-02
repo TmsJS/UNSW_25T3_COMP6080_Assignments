@@ -6,66 +6,100 @@ body {
 }
 
 .container {
-    width: 1500px;
+    width: 1500px;/*This is actually too wide for my browser*/
     height: 1300px;
-    margin: 0 auto;
+    margin: 0 auto;/*Central*/
     padding: 20px;
 }
 
-h1 {
+h2 {
+    text-decoration: underline;
     margin: 0;
 }
 
 .subtitle {
     margin-top: 5px;
-    color: #555;
+    color: #777;
 }
 
+/*Navigation bar*/
 .navbar {
-    margin-top: 20px;
+    width: 800px;
+    background-color: #d18d42; 
+    padding: 10px;
+    display: inline-flex;  
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
 }
 
 .navbar button {
+    flex: 1; 
     background: #d18d42;
-    border: 2px solid #000;
-    padding: 10px 20px;
-    margin-right: 5px;
+    border: 1px solid #000;
+    padding: 10px ;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    margin-left: 10px;
+    margin-right: 10px;
     cursor: pointer;
+    position: relative;
+}
+
+.navbar button:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -22px;   /* 22px makes it look central */
+    top: -15%;       /* higher than button 15% */
+    height: 130%;    /* height for the line */
+    width: 1px;
+    background-color: #ccc;
 }
 
 .navbar button:hover {
+    /*When your mouse hovers over any of the navigation buttons, 
+    the text and border should turn #FFF.*/
     color: #fff;
     border-color: #fff;
 }
 
+/*Search bar*/
 .searchbar {
-    margin-top: 10px;
+    width: 800px;
+    background-color: #000;
+    padding: 10px;
+    display: inline-flex;  
+    justify-content: center;
+    gap: 15px
+
 }
 
 .searchbar input {
-    width: 300px;
+    flex: 1;
     padding: 5px;
-    border: 2px solid #000;
+    border: 1px solid #000;
 }
 
 .go-btn {
     padding: 5px 10px;
-    border: 2px solid #000;
+    border: 1px solid white;
     background: black;
     color: white;
     cursor: pointer;
 }
 
 .go-btn:hover {
+    /*Ensure that the Go button box has a hover opacity of 0.5.*/
     opacity: 0.5;
 }
 
+/*Article setting*/
 .article {
     margin-top: 40px;
 }
 
 .article .date {
-    color: #555;
+    color: #777;
 }
 
 .article .title {
@@ -74,6 +108,8 @@ h1 {
 }
 
 .article .title:hover {
+    /*When your mouse hovers over any of the latest article names, 
+    the text should turn #0000FF.*/
     color: #0000FF;
 }
 
@@ -85,7 +121,8 @@ h1 {
 }
 
 .next {
-    margin-top: 20px;
+    color: #777;
+    margin-top: 40px;
     text-align: right;
     cursor: pointer;
 }
