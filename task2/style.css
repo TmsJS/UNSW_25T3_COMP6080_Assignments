@@ -64,7 +64,8 @@ body {
   gap: 30px;
   justify-content: center;
   border-bottom: 1px solid #ddd;   
-  margin: 50px 0 20px 0;
+  margin: 50px auto 20px auto;
+  max-width: 1300px;   
 }
 
 .tabs a {
@@ -94,4 +95,51 @@ body {
 .tabs a:hover::after,
 .tabs a.active::after {
   width: 100%;            
+}
+
+/* five buttons */
+.size-icon {
+  width: 22px;   
+  height: 22px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin: 30px auto;
+  max-width: 1200px;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 15px;
+  font-size: 14px;
+  flex: 1; /* 让每个框等宽 */
+  background: white;
+}
+
+.search-item small {
+  display: block;
+  font-size: 12px;
+  color: #555;
+}
+
+.search-item span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.search-btn {
+  background-color: #0071c2; /* 蓝色 */
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 0 30px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
 }
