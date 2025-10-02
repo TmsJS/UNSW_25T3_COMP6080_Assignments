@@ -201,8 +201,10 @@ body {
   overflow: hidden;
   flex: 0 0 290px;
   padding-bottom: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; 
 }
-
 
 /* image-wrapper */
 .image-wrapper {
@@ -256,7 +258,6 @@ body {
   filter: invert(1); /* Turn white from black */
 }
 
-
 /*Green rating pitcure*/
 .rating {
   display: flex;
@@ -274,6 +275,22 @@ body {
 }
 
 .rating .label {
+}
+
+/*Hotel name*/
+.name {
+  font-size: 18px;       
+  margin: 5px 0 8px 0;   
+}
+/*Hotel location*/
+.location {
+  font-size: 14px;       
+  margin: 0;             
+}
+
+.hotel-card .card-footer {
+  padding-top: 20px;
+  margin-top: auto;   
 }
 
 .price {
