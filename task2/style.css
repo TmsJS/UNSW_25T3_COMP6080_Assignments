@@ -169,13 +169,15 @@ body {
 }
 
     /*  6. hotel deals */
+/* whole  "hotel deals" layout*/
 .hotel-deals {
-  max-width: 1400px;
+  max-width: 1290px;
   margin: 40px auto;
-  padding: 0 20px;
+  padding: 20 20px;
   font-family: Arial, sans-serif;
 }
 
+/*Top words*/
 .hotel-deals h2 {
   font-size: 26px;
   margin-bottom: 5px;
@@ -186,6 +188,7 @@ body {
   margin-bottom: 20px;
 }
 
+/*hotel card*/
 .hotel-list {
   display: flex;
   gap: 20px;         
@@ -196,19 +199,65 @@ body {
   background: white;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 1px 5px rgba(0,0,0,0.1);
-  flex: 1;
-  min-width: 300px;
-  max-width: 320px;
-  padding: 10px;
+  flex: 0 0 290px;
+  padding-bottom: 9px;
 }
 
-.hotel-card img {
+
+/* image-wrapper */
+.image-wrapper {
+  position: relative;   
+  display: inline-block;
+  width: 100%;          
+  border-radius: 12px;  
+  overflow: hidden;    
+}
+
+/* hotel image */
+.image-wrapper img {
   width: 100%;
+  display: block; 
   border-radius: 12px;
   margin-bottom: 10px;
 }
 
+/* arrow */
+.arrow {
+  position: absolute;        
+  top: 50%;                  /* vertical center */
+  transform: translateY(-50%);
+  background-color: rgba(0,0,0,0.5); 
+  border: none;
+  border-radius: 50%;        /* round shape */
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* All left arrows */
+.arrow.left {
+  left: 10px;  
+}
+
+/* All right arrows */
+.arrow.right {
+  right: 10px; 
+}
+
+/* Arrow svg icons */
+.arrow img {
+  width: 25px;
+  height: 25px;
+  margin: auto;  
+  filter: invert(1); /* Turn white from black */
+}
+
+
+/*Green rating pitcure*/
 .rating {
   display: flex;
   align-items: center;
@@ -225,7 +274,6 @@ body {
 }
 
 .rating .label {
-  font-weight: bold;
 }
 
 .price {
@@ -233,14 +281,13 @@ body {
 }
 
 .price .current {
-  font-size: 18px;
-  font-weight: bold;
+  font-size: 22px;
 }
 
 .price .old {
   text-decoration: line-through;
   color: #888;
-  margin-left: 8px;
+  margin-left: 2px;
 }
 
 .meta {
