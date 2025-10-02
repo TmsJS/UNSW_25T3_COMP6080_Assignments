@@ -107,7 +107,7 @@ body {
   display: flex;
   gap: 10px;
   margin: 30px auto;
-  max-width: 1200px;
+  max-width: 1300px;
 }
 
 .search-item {
@@ -118,8 +118,12 @@ body {
   border-radius: 8px;
   padding: 10px 15px;
   font-size: 14px;
-  flex: 1; /* 让每个框等宽 */
+  flex: 1;
   background: white;
+}
+
+.search-item.wide {
+  flex: 2; 
 }
 
 .search-item small {
@@ -134,12 +138,12 @@ body {
 }
 
 .search-btn {
-  background-color: #0071c2; /* 蓝色 */
+  background-color: #0071c2; 
   color: white;
   border: none;
   border-radius: 25px;
   padding: 0 30px;
   font-size: 14px;
-  font-weight: bold;
+  flex: 1;  
   cursor: pointer;
 }
