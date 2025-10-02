@@ -7,7 +7,7 @@ body {
     padding: 0px;
 }
 
-/*  1.topbar  */
+    /*  1.topbar  */
 .topbar {
     display: flex;
     justify-content: space-between;
@@ -49,7 +49,7 @@ body {
 }
 
 
-/* 2.Banner Picture*/
+    /* 2.Banner Picture*/
 .banner {
     background: url("assets/header.png") no-repeat center center/cover;
     height: 300px;
@@ -58,7 +58,7 @@ body {
     justify-content: center;
 }
 
-/* 3.tabs */
+    /* 3.tabs */
 .tabs {
   display: flex;
   gap: 30px;
@@ -97,7 +97,7 @@ body {
   width: 100%;            
 }
 
-/* five buttons */
+    /* 4.five buttons */
 .size-icon {
   width: 22px;   
   height: 22px;
@@ -120,6 +120,7 @@ body {
   font-size: 14px;
   flex: 1;
   background: white;
+  cursor: pointer;
 }
 
 .search-item.wide {
@@ -147,3 +148,79 @@ body {
   flex: 1;  
   cursor: pointer;
 }
+
+    /*Intro information*/
+.intro {
+    max-width: 1270px;
+    margin: 80px auto;
+    padding: 0 20px; 
+}
+
+.intro h2 {
+  font-size: 28px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.intro p {
+  font-size: 15px;
+  color: #555;       
+  line-height: 1.6;
+}
+
+    /*  6. hotel deals */
+.hotel-deals {
+  max-width: 1400px;
+  margin: 40px auto;
+  padding: 0 20px;
+  font-family: Arial, sans-serif;
+}
+
+.hotel-deals h2 {
+  font-size: 26px;
+  margin-bottom: 5px;
+}
+
+.hotel-deals .date-range {
+  color: #555;
+  margin-bottom: 20px;
+}
+
+.hotel-list {
+  display: flex;
+  gap: 20px;         
+  flex-wrap: wrap;   
+}
+
+.hotel-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+  flex: 1;
+  min-width: 300px;
+  max-width: 320px;
+  padding: 10px;
+}
+
+.hotel-card img {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.rating .score {
+  background: #4caf50;
+  color: white;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
