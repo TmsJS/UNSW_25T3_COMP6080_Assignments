@@ -124,7 +124,7 @@ body {
 }
 
 .search-item.wide {
-  flex: 2; 
+  flex: 2.3; 
 }
 
 .search-item small {
@@ -289,12 +289,17 @@ body {
 }
 
 .hotel-card .card-footer {
-  padding-top: 20px;
-  margin-top: auto;   
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: 220px; /* 固定高度，根据实际情况调，比如 150-170px */
+
 }
 
+/*Price & Advertise info*/
 .price {
-  margin: 10px 0;
+  margin-top: 30px;
+  margin-bottom: 10px;
 }
 
 .price .current {
@@ -302,37 +307,71 @@ body {
 }
 
 .price .old {
+  font-size: 15px;
   text-decoration: line-through;
-  color: #888;
-  margin-left: 2px;
+  margin-left: 1px;
+  display: inline-flex;  
+  align-items: center; 
 }
 
-.meta {
+.price .info-icon {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.advertise {
+  margin-top: 2px;
+  margin-bottom: 2px;
   font-size: 13px;
   color: #555;
 }
 
+/* bottom tags */
 .tag {
-  display: inline-block;
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0px 10px;
   border-radius: 6px;
-  font-size: 12px;
-  margin-top: 6px;
+  font-size: 14px;
+  margin-top: 0px;
+  margin-bottom: 20px;
 }
 
-.tag.green {
-  background: #4caf50;
-  color: white;
-}
 
 .tag.blue {
-  background: #0071c2;
+  width: 170px;
+  height: 30px;
+  background: #1972B2;
   color: white;
+  cursor: pointer;
 }
 
-.tag.green-outline {
-  border: 1px solid #4caf50;
-  color: #4caf50;
-  background: white;
+.tag.blue .thumb-icon {
+  width: 30px;
+  height: 30px;
+  margin: -1px;
 }
+
+.tag.green-off {
+  width: 40px;
+  height: 30px;
+  background: #4caf50;
+  color: white;
+  cursor: pointer;
+}
+
+.tag.sign {
+  width: 170px;
+  height: 30px;
+  display: inline-block;
+  padding: 10px 8px;         /* 上下6px，左右12px，按钮更饱满 */
+  border: 1px solid #4caf50; /* 绿色边框 */
+  border-radius: 20px;       /* 更圆润的边角 */
+  color: #4caf50;            /* 文字颜色绿色 */
+  background: white;         /* 背景白色 */
+  text-align: center;
+  cursor: pointer;
+}
+
 
