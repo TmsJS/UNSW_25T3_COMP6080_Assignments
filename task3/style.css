@@ -4,13 +4,10 @@ body {
   margin: 0;
   padding: 0;
   background: #f8f9fa;
-}
-
-.container {
   max-width: 1270px;
   margin: 0 auto;
-  padding: 20px;
 }
+
 
 /* ================= Header =================  */
 /* Dark blue header section */
@@ -19,6 +16,7 @@ body {
   color: white;
   text-align: center;
   padding: 10px 200px;
+  width: max-width;
   height: 450px;   
   position: relative;
 }
@@ -289,6 +287,9 @@ body {
   margin-top: 65px;
 }
 
+.desktop-title { display: block; }
+.mobile-title { display: none; }
+
 .underline {
   width: 30px;
   height: 4px;
@@ -335,26 +336,107 @@ body {
 }
 
 
+
 /* ===== Responsive small screen (550px) ===== */
 @media (max-width: 768px) {
-  .pricing-cards {
+
+  /* ===== Base styles ===== */
+  body {
+    font-family: sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f8f9fa;
+    max-width: 550px;
+    margin: 0 auto;
+  }
+
+
+  /* ================= Header =================  */
+  .header {
+    background-color: #0a1a3c; 
+    color: white;
+    text-align: center;
+    padding: 10px 20px;
+    height: 350px;   
+    position: relative;
+  }
+
+  .header h1 {
+    font-family: "Abril Titling SemiBold", serif;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1; 
+    margin-top: 5px;
+    margin-bottom: 15px;
+  }
+
+  .header p {
+    font-family: sans-serif;
+    font-size: 14px;
+    margin-top: 10px;
+    margin-bottom: 40px;
+  }
+  /* ================= Benefits section ================= */
+  .benefits {
+    flex-direction: column;   
+    text-align: center;
+    align-items: center;
+    max-width: 100%;   
+    width: 100%;
+
+    margin-top: 20px;
+    margin-left: -20px;
+    padding: 0 20px;   
+  }
+
+  .benefits-left {
+    text-align: center;
+    margin-bottom: 10px;
+    max-width: none; 
+    width: auto;
+  }
+
+  .benefits-left h2 {
+    font-family: "Abril Titling SemiBold", serif;
+    font-size: 30px;
+    color: #0a1a3c;
+    line-height: 1.1; 
+    margin: 5px 0;    
+  }
+
+  .desktop-title { display: none; }
+  .mobile-title { display: block; }
+
+  .underline {
+    width: 30px;
+    height: 4px;
+    background-color: red;
+    margin: 20px auto 0 auto; 
+  }
+
+  .benefits-right {
+    max-width: 100%;
+    align-items: center;   
+    margin-top: -55px;
+    margin-left: 15px;
+  }
+
+  .benefit-item {
     flex-direction: column;
     align-items: center;
+    text-align: center;
   }
 
-  .card {
-    width: 90%;   /* shrink width on mobile */
+  .benefit-item p {
+    font-family: sans-serif;
+    font-size: 15px;
+    color: #0a1a3c;
+    margin: 0;
+    max-width: 90%;   
+    line-height: 1.4; 
+    display: inline-block; 
   }
 
-  .benefits-list {
-    grid-template-columns: 1fr; /* one per row */
-  }
-
-  .page-header h1 {
-    font-size: 24px;
-  }
-
-  .page-header p {
-    font-size: 14px;
-  }
 }
+
+
