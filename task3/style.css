@@ -12,7 +12,7 @@ body {
   padding: 20px;
 }
 
-/* ===== Header ===== */
+/* ================= Header =================  */
 /* Dark blue header section */
 .header {
   background-color: #0a1a3c; 
@@ -39,7 +39,7 @@ body {
   margin-bottom: 40px;
 }
 
-/* Pricing cards container */
+/* ================= Pricing cards container =================  */
 .pricing-cards {
   display: flex;
   justify-content: center;
@@ -175,12 +175,12 @@ body {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 30px 0;
   font-family: sans-serif;
   font-size: 14px;
   font-weight: bold;
   color: #0071c2;
   z-index: 3; 
+  margin-top: 300px;
 }
 
 /* Labels (Weekly / Annual) */
@@ -223,10 +223,10 @@ body {
 .slider:before {
   position: absolute;
   content: "";
-  height: 30px;   /* bigger than track */
-  width: 30px;
+  height: 33px;   /* bigger than track */
+  width: 33px;
   left: -2px;     /* offset to align visually */
-  bottom: -2px;   /* offset to align visually */
+  bottom: -3.5px;   /* offset to align visually */
   background-color: #0071c2;
   transition: .4s;
   border-radius: 50%;
@@ -234,7 +234,7 @@ body {
 
 /* Checked state */
 .switch input:checked + .slider {
-  background-color: #8caecf;
+  background-color: grey;
 }
 .switch input:checked + .slider:before {
   transform: translateX(24px);
@@ -245,29 +245,95 @@ body {
   border-radius: 34px;
 }
 
-/* ===== Benefits section ===== */
-.benefits-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-top: 40px;
+/*================= More paper delivery options ================= */
+.more-options {
+  text-align: center;
+  margin-top: 20px;
+  margin-bottom: -5px;
 }
 
-.benefit {
+.more-options a {
+  font-family: "Abril Titling SemiBold", sans-serif;
+  font-size: 20px;
+  font-weight: bold;
+  color: #0071c2;
+  text-decoration: none;
+}
+
+.more-options a:hover {
+  text-decoration: underline;
+}
+
+/* ================= Benefits section ================= */
+/* Benefits section layout */
+.benefits {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 80px 200px;
+  background-color: #f8f9fa; 
+  gap: 80px;
+}
+
+/* Left column */
+.benefits-left {
+  flex: 1;
+  max-width: 30%;
+}
+
+.benefits-left h2 {
+  font-family: "Abril Titling SemiBold", serif;
+  font-size: 60px;
+  color: #0a1a3c;
+  line-height: 0.9;
+  margin-top: 65px;
+}
+
+.underline {
+  width: 30px;
+  height: 4px;
+  background-color: red;
+  margin-top: -20px;
+}
+
+/* Right column */
+.benefits-right {
+  flex: 2;
+  max-width: 65%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-left: 40px;
+}
+
+/* Individual item */
+.benefit-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 15px;
 }
 
-.benefit img {
-  width: 24px;
-  height: 24px;
+.benefit-item img {
+  width: 50px;
+  height: 50px;
+  margin-top: 26px;
+  margin-right: 20px;
 }
 
-.benefit p {
-  font-size: 14px;
-  color: #333;
+.benefit-item h3 {
+  font-family: "Abril Titling SemiBold", serif;
+  font-size: 20px;
+  color: #0a1a3c;
+  margin-bottom: 3px;
 }
+
+.benefit-item p {
+  font-family: sans-serif;
+  font-size: 15px;
+  color: #0a1a3c;
+  margin: 0;
+}
+
 
 /* ===== Responsive small screen (550px) ===== */
 @media (max-width: 768px) {
