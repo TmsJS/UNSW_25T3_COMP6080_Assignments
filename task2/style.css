@@ -292,7 +292,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  height: 220px; /* 固定高度，根据实际情况调，比如 150-170px */
+  height: 220px; 
 
 }
 
@@ -365,11 +365,11 @@ body {
   width: 170px;
   height: 30px;
   display: inline-block;
-  padding: 10px 8px;         /* 上下6px，左右12px，按钮更饱满 */
-  border: 1px solid #4caf50; /* 绿色边框 */
-  border-radius: 20px;       /* 更圆润的边角 */
-  color: #4caf50;            /* 文字颜色绿色 */
-  background: white;         /* 背景白色 */
+  padding: 10px 8px;         
+  border: 1px solid #4caf50; 
+  border-radius: 20px;       
+  color: #4caf50;            
+  background: white;         
   text-align: center;
   cursor: pointer;
 }
