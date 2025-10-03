@@ -46,23 +46,29 @@ body {
 }
 
 /* Individual card */
+
 .card {
   background: white;
   color: black;
+  flex-direction: column;   
+  justify-content: space-between; 
   border-radius: 5px;
   padding: 20px;
-  width: 100px;
+  flex: 0 0 300px;   
+  max-width: 320px;  
+  min-width: 280px;  
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
   text-align: left;
 }
 
 .card.highlighted {
-  border-top: 6px solid red;
+  border-top: 40px solid red;
 }
 
 .card-header {
+  font-family: "Abril Titling SemiBold";
   font-size: 12px;
-  font-weight: bold;
+  font-weight: 800;
   color: red;
   margin-bottom: 10px;
 }
@@ -84,9 +90,13 @@ body {
 }
 
 .card ul {
+  color: #0a1a3c;
+  font-family: sans-serif;
   list-style: none;
   padding: 0;
   margin-bottom: 20px;
+  text-align: left;
+  flex-grow: 1;   
 }
 
 .card ul li {
@@ -94,24 +104,12 @@ body {
   font-size: 14px;
 }
 
-/* Subscribe button */
-.subscribe-btn {
-  background-color: #0071c2;
-  color: white;
-  border: none;
-  padding: 10px;
-  width: 100%;
-  border-radius: 4px;
-  font-weight: bold;
-  cursor: pointer;
+.card ul li img {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  vertical-align: middle;
 }
-
-.subscribe-btn:hover {
-  background: white;
-  color: #0071c2;
-  border: 1px solid #0071c2;
-}
-
 
 /* ===== Pricing section ===== */
 .pricing-section {
@@ -139,33 +137,56 @@ body {
 
 /* Card title */
 .card h2 {
-  font-size: 20px;
+  font-family: "Abril Titling SemiBold", serif;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 0.8; 
   margin-bottom: 10px;
 }
 
 /* Price */
-.card .price {
-  font-size: 24px;
+.card .price .currency {
+  font-family: "Abril Titling SemiBold", serif;
+  font-size: 30px;
   font-weight: bold;
-  margin: 15px 0;
+  vertical-align: top; 
+}
+
+.card .price .amount {
+  font-family: "Abril Titling SemiBold", serif;
+  font-size: 64px;
+  font-weight: 800;
+  margin-left: 0px;
+}
+
+.price .period {
+  font-family: "Abril Titling SemiBold", serif;
+  font-size: 32px;
+  font-weight: 600;
+  display: inline-block; 
+  line-height: 0.8; 
+  text-align: left; 
 }
 
 /* Subscribe button */
 .subscribe-btn {
-  background: #0071c2;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
+  background-color: white;       
+  color: #0071c2;                
+  border: 1px solid #0071c2;     
+  padding: 10px;
+  width: 100%;
+  border-radius: 4px;
+  font-weight: bold;
   cursor: pointer;
-  transition: 0.3s;
+  transition: 0.3s;             
 }
 
 .subscribe-btn:hover {
-  background: white;
-  color: #0071c2;
-  border: 1px solid #0071c2;
+  background: #0071c2;          
+  color: white;                 
+  border: 1px solid #0071c2;    
 }
+
 
 
 /* ================= TOGGLE (Weekly / Annual) ================= */
@@ -180,7 +201,7 @@ body {
   font-weight: bold;
   color: #0071c2;
   z-index: 3; 
-  margin-top: 300px;
+  margin-top: 400px;
 }
 
 /* Labels (Weekly / Annual) */
