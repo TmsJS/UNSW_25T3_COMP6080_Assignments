@@ -1,5 +1,7 @@
 # Changelog
 
+0.0.1 - Update **1.2. Actions blur** event specification to include _First Name_ and _Last Name_ rather than _Full Name_.
+
 # Assessment 2 (Vanilla JS)
 
 [Please see course website for full spec](https://cgi.cse.unsw.edu.au/~cs6080/NOW/assessments/assignments/ass2)
@@ -41,7 +43,7 @@ The page consists of a:
 
 The following are events that trigger a render that should be binded to particular actions
 
-- Blur of the `Full Name`, `UNSW Email`, or `Date Enrolled` should trigger a render.
+- Blur of the `First Name`, `Last Name`, `UNSW Email`, or `Date Enrolled` should trigger a render.
 - Changing of the `Major`, or `Favourite Hobbies` should trigger a render.
 
 There are key buttons on the page:
