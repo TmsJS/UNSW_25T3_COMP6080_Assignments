@@ -1,118 +1,44 @@
+// =============== 1.DOM ELEMENTS ==================
+const firstName = document.getElementById("firstName");
+const lastName = document.getElementById("lastName");
+const email = document.getElementById("unswEmail");       
+const dateEnrolled = document.getElementById("dateEnrolled");
+const major = document.getElementById("major");
+// Get all checkboxes first
+const allCheckboxes = document.querySelectorAll("input[type='checkbox']");
+// Filter out the "Select All" checkbox manually
+const hobbies = Array.from(allCheckboxes).filter(cb => cb.id !== "selectAll");
+const selectAll = document.getElementById("selectAll");
+const resetBtn = document.getElementById("resetButton");  
+const output = document.getElementById("outputText");     
 
-// Wait until DOM is ready
-document.addEventListener("DOMContentLoaded", () => {
+// =============== 2.HELPER FUNCTIONS ==================
 
-  // ---- 1. Get DOM elements ----
-  const firstName = document.getElementById("firstName");
-  const lastName = document.getElementById("lastName");
-  const email = document.getElementById("email");
-  const dateEnrolled = document.getElementById("dateEnrolled");
-  const major = document.getElementById("major");
+// 2.1Validate name: only alphabetical characters, 3–50 long
+function isValidName(name) {
+  return /^[A-Za-z]{3,50}$/.test(name);
+}
 
-  const hobbies = document.querySelectorAll("input[name='hobby']");
-  const selectAll = document.getElementById("selectAll");
+// 2.2Validate UNSW email based on 2 patterns:
+// (1) zID pattern (z + 7 digits)
+// (2) firstname.lastname@unsw.edu.au
+function isValidEmail(emailStr, first, last) {
+  const zidPattern = /^z[0-9]{7}@unsw\.edu\.au$/;
+  const namePattern = new RegExp(`^${first}\\.${last}@unsw\\.edu\\.au$`, "i");
+  return zidPattern.test(emailStr) || namePattern.test(emailStr);
+}
 
-  const resetBtn = document.getElementById("resetBtn");
-  const output = document.getElementById("output");
+// 2.3Validate date: format DD/MM/YYYY, must be real and not in the future
+function isValidDate(dateStr) {
+  const datePattern = /^[0-9]{2}\/[0-9]{2}\/[0-9]{4}$/;
+  if (!datePattern.test(dateStr)) return false;
 
-  // ---- 2. Validation helpers ----
-  function validateName(name) {
-    return /^[A-Za-z]{3,50}$/.test(name);
-  }
+  const [day, month, year] = dateStr.split("/").map(Number);
+  const parsed = new Date(year, month - 1, day);
+  if (isNaN(parsed)) return false;
 
-  function validateEmail(first, last, emailVal) {
-    const zidRegex = /^z[0-9]{7}@unsw\.edu\.au$/;
-    const nameRegex = new RegExp(`^${first}\\.${last}@unsw\\.edu\\.au$`, "i");
-    return zidRegex.test(emailVal) || nameRegex.test(emailVal);
-  }
+  const today = new Date();
+  const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return parsed <= todayDate;
+}
 
-  function validateDate(dateStr) {
-    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) return false;
-    const [d, m, y] = dateStr.split("/").map(Number);
-    const date = new Date(y, m - 1, d);
-    if (isNaN(date)) return false;
-    const today = new Date();
-    date.setHours(0,0,0,0);
-    today.setHours(0,0,0,0);
-    return date <= today;
-  }
-
-  // ---- 3. Date difference helper ----
-  function getDateDiff(dateStr) {
-    const [d, m, y] = dateStr.split("/").map(Number);
-    const enrolled = new Date(y, m - 1, d);
-    const today = new Date();
-    enrolled.setHours(0,0,0,0);
-    today.setHours(0,0,0,0);
-    const diff = Math.floor((today - enrolled) / (1000 * 60 * 60 * 24));
-    if (diff === 0) return "today";
-    if (diff === 1) return "yesterday";
-    return `${diff} days ago`;
-  }
-
-  // ---- 4. Main render function ----
-  function render() {
-    let f = firstName.value.trim();
-    let l = lastName.value.trim();
-    let e = email.value.trim();
-    let d = dateEnrolled.value.trim();
-    let m = major.value;
-    
-    if (!validateName(f)) {
-      output.value = "Please input a valid first name";
-      return;
-    }
-    if (!validateName(l)) {
-      output.value = "Please input a valid last name";
-      return;
-    }
-    if (!validateEmail(f, l, e)) {
-      output.value = "Please input a valid UNSW email";
-      return;
-    }
-    if (!validateDate(d)) {
-      output.value = "Please input a valid enrolment date";
-      return;
-    }
-
-    // dealing zID
-    let zidPart = "";
-    if (/^z[0-9]{7}@unsw\.edu\.au$/.test(e)) {
-      zidPart = ` (${e.split("@")[0]})`;
-    }
-
-    // call getDateDiff() function
-    const enrolStr = getDateDiff(d);
-
-    // hobby
-    const selected = Array.from(hobbies).filter(h => h.checked).map(h => h.value);
-    let hobbyStr = "";
-    if (selected.length === 0) {
-      hobbyStr = "I have no favourite hobbies";
-    } else if (selected.length === 1) {
-      hobbyStr = `my favourite hobby is ${selected[0]}`;
-    } else if (selected.length === 2) {
-      hobbyStr = `my favourite hobbies are ${selected[0]}, and ${selected[1]}`;
-    } else {
-      hobbyStr = `my favourite hobbies are ${selected[0]}, ${selected[1]}, and ${selected[2]}`;
-    }
-
-    output.value = `My name is ${f} ${l}${zidPart}, and I enrolled ${enrolStr}. I major in ${m}, and ${hobbyStr}.`;
-  }
-
-  // ---- 5. Event bindings ----
-  [firstName, lastName, email, dateEnrolled].forEach(el => {
-    el.addEventListener("blur", render);
-  });
-  major.addEventListener("change", render);
-
-  hobbies.forEach(h => h.addEventListener("change", render));
-  selectAll.addEventListener("change", render);
-
-  //reset
-  resetBtn.addEventListener("click", () => {
-    document.querySelector("form").reset();
-    output.value = "";
-  });
-
-});
