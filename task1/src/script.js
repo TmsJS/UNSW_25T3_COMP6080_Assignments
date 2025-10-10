@@ -36,3 +36,38 @@ document.addEventListener("DOMContentLoaded", () => {
     today.setHours(0,0,0,0);
     return date <= today;
   }
+
+  // ---- 3. Date difference helper ----
+  function getDateDiff(dateStr) {
+    const [d, m, y] = dateStr.split("/").map(Number);
+    const enrolled = new Date(y, m - 1, d);
+    const today = new Date();
+    enrolled.setHours(0,0,0,0);
+    today.setHours(0,0,0,0);
+    const diff = Math.floor((today - enrolled) / (1000 * 60 * 60 * 24));
+    if (diff === 0) return "today";
+    if (diff === 1) return "yesterday";
+    return `${diff} days ago`;
+  }
+
+  // ---- 4. Main render function ----
+  function render() {
+    // (To be implemented step by step in later commits)
+    // Decide what to print in output.value
+  }
+
+  // ---- 5. Event bindings ----
+  [firstName, lastName, email, dateEnrolled].forEach(el => {
+    el.addEventListener("blur", render);
+  });
+  major.addEventListener("change", render);
+
+  hobbies.forEach(h => h.addEventListener("change", render));
+  selectAll.addEventListener("change", render);
+
+  resetBtn.addEventListener("click", () => {
+    document.querySelector("form").reset();
+    output.value = "";
+  });
+
+});
