@@ -52,8 +52,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---- 4. Main render function ----
   function render() {
-    // (To be implemented step by step in later commits)
-    // Decide what to print in output.value
+    let f = firstName.value.trim();
+    let l = lastName.value.trim();
+    let e = email.value.trim();
+    let d = dateEnrolled.value.trim();
+    let m = major.value;
+    
+    if (!validateName(f)) {
+      output.value = "Please input a valid first name";
+      return;
+    }
+    if (!validateName(l)) {
+      output.value = "Please input a valid last name";
+      return;
+    }
+    if (!validateEmail(f, l, e)) {
+      output.value = "Please input a valid UNSW email";
+      return;
+    }
+    if (!validateDate(d)) {
+      output.value = "Please input a valid enrolment date";
+      return;
+    }
+
+    // dealing zID
+    let zidPart = "";
+    if (/^z[0-9]{7}@unsw\.edu\.au$/.test(e)) {
+      zidPart = ` (${e.split("@")[0]})`;
+    }
+
+    // call getDateDiff() function
+    const enrolStr = getDateDiff(d);
+
+    // hobby
+    const selected = Array.from(hobbies).filter(h => h.checked).map(h => h.value);
+    let hobbyStr = "";
+    if (selected.length === 0) {
+      hobbyStr = "I have no favourite hobbies";
+    } else if (selected.length === 1) {
+      hobbyStr = `my favourite hobby is ${selected[0]}`;
+    } else if (selected.length === 2) {
+      hobbyStr = `my favourite hobbies are ${selected[0]}, and ${selected[1]}`;
+    } else {
+      hobbyStr = `my favourite hobbies are ${selected[0]}, ${selected[1]}, and ${selected[2]}`;
+    }
+
+    output.value = `My name is ${f} ${l}${zidPart}, and I enrolled ${enrolStr}. I major in ${m}, and ${hobbyStr}.`;
   }
 
   // ---- 5. Event bindings ----
@@ -65,6 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
   hobbies.forEach(h => h.addEventListener("change", render));
   selectAll.addEventListener("change", render);
 
+  //reset
   resetBtn.addEventListener("click", () => {
     document.querySelector("form").reset();
     output.value = "";
