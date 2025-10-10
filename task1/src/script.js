@@ -53,9 +53,16 @@ function daysSince(dateStr) {
   return `${diff} days ago`;
 }
 
+const hobbyNames = {
+  bouldering: "Bouldering",
+  coding: "Coding",
+  gaming: "Gaming"
+};
 // 2.5Return list of selected hobbies
 function getHobbies() {
-  return Array.from(hobbies).filter(h => h.checked).map(h => h.value);
+  return Array.from(hobbies)
+    .filter(h => h.checked)
+    .map(h => hobbyNames[h.id] || h.value);
 }
 
 // =============== 3.RENDER FUNCTION ==================
