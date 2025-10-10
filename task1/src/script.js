@@ -30,17 +30,33 @@ function isValidEmail(emailStr, first, last) {
 
 // 2.3Validate date: format DD/MM/YYYY, must be real and not in the future
 function isValidDate(dateStr) {
-  const datePattern = /^[0-9]{2}\/[0-9]{2}\/[0-9]{4}$/;
-  if (!datePattern.test(dateStr)) return false;
+  // 1) format check
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) return false;
 
-  const [day, month, year] = dateStr.split("/").map(Number);
-  const parsed = new Date(year, month - 1, day);
-  if (isNaN(parsed)) return false;
+  // 2) parse parts
+  const [dd, mm, yyyy] = dateStr.split('/').map(Number);
 
+  // 3) basic range checks (reject ≤00 and ≥13[month] and ≥32[days])
+  if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return false;
+  //the date check can be even stricter, like 2/30, 4/31, 6/31 also should be invalid
+
+  // 4) construct and block JS rollover (e.g., 50/02/2022)
+  const d = new Date(yyyy, mm - 1, dd);
+  if (
+    d.getFullYear() !== yyyy ||
+    d.getMonth() !== mm - 1 ||
+    d.getDate() !== dd
+  ) {
+    return false;
+  }
+
+  // 5) not in the future (today allowed)
   const today = new Date();
-  const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  return parsed <= todayDate;
+  d.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+  return d <= today;
 }
+
 
 // 2.4Calculate days since enrollment (today, yesterday, or X days ago)
 function daysSince(dateStr) {
@@ -139,9 +155,24 @@ selectAll.addEventListener("change", () => {
 
 // Handle reset button
 resetBtn.addEventListener("click", () => {
-  const form = document.getElementById("mainForm");
-  if (form) form.reset(); // only if form exists
+  // Clear text fields
+  firstName.value = "";
+  lastName.value = "";
+  email.value = "";
+  dateEnrolled.value = "";
+
+  // Reset major to default
+  major.selectedIndex = 0;
+
+  // Reset hobbies
+  hobbies.forEach(h => h.checked = false);
+  selectAll.checked = false;
+
+  // Clear textarea
   output.value = "";
+
+  // Re-render to show reset state
+  render();
 });
 
 // Initial render
