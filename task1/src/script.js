@@ -42,3 +42,53 @@ function isValidDate(dateStr) {
   return parsed <= todayDate;
 }
 
+// 2.4Calculate days since enrollment (today, yesterday, or X days ago)
+function daysSince(dateStr) {
+  const [day, month, year] = dateStr.split("/").map(Number);
+  const enrolled = new Date(year, month - 1, day);
+  const today = new Date();
+  const diff = Math.floor((today - enrolled) / (1000 * 60 * 60 * 24));
+  if (diff === 0) return "today";
+  if (diff === 1) return "yesterday";
+  return `${diff} days ago`;
+}
+
+// 2.5Return list of selected hobbies
+function getHobbies() {
+  return Array.from(hobbies).filter(h => h.checked).map(h => h.value);
+}
+
+// =============== 3.RENDER FUNCTION ==================
+function render() {
+  const f = firstName.value.trim();
+  const l = lastName.value.trim();
+  const e = email.value.trim();
+  const d = dateEnrolled.value.trim();
+  const m = major.value;
+  const selectedHobbies = getHobbies();
+
+  // Step-by-step validation messages
+  if (!isValidName(f)) {
+    output.value = "Please input a valid first name";
+    return;
+  }
+  if (!isValidName(l)) {
+    output.value = "Please input a valid last name";
+    return;
+  }
+  if (!isValidEmail(e, f, l)) {
+    output.value = "Please input a valid UNSW email";
+    return;
+  }
+  if (!isValidDate(d)) {
+    output.value = "Please input a valid enrolment date";
+    return;
+  }
+
+  // Determine zID formatting
+  let zid = "";
+  if (/^z[0-9]{7}@unsw\.edu\.au$/.test(e)) {
+    zid = ` (${e.slice(0, 8)})`; // e.g., (z1234567)
+  }
+
+  
