@@ -91,4 +91,51 @@ function render() {
     zid = ` (${e.slice(0, 8)})`; // e.g., (z1234567)
   }
 
-  
+  const dayString = daysSince(d);
+
+  // Format hobbies in sentence form
+  let hobbyStr = "";
+  if (selectedHobbies.length === 0) {
+    hobbyStr = "I have no favourite hobbies";
+  } else if (selectedHobbies.length === 1) {
+    hobbyStr = `my favourite hobby is ${selectedHobbies[0]}`;
+  } else if (selectedHobbies.length === 2) {
+    hobbyStr = `my favourite hobbies are ${selectedHobbies[0]}, and ${selectedHobbies[1]}`;
+  } else {
+    hobbyStr = `my favourite hobbies are ${selectedHobbies[0]}, ${selectedHobbies[1]}, and ${selectedHobbies[2]}`;
+  }
+
+  // Compose final sentence
+  output.value = `My name is ${f} ${l}${zid}, and I enrolled ${dayString}. I major in ${m}, and ${hobbyStr}.`;
+}
+
+// =============== 4.EVENT LISTENERS ==================
+
+// Trigger render on blur for text inputs
+[firstName, lastName, email, dateEnrolled].forEach(el => {
+  el.addEventListener("blur", render);
+});
+
+// Trigger render when major or hobbies change
+major.addEventListener("change", render);
+hobbies.forEach(h => h.addEventListener("change", () => {
+  const allChecked = Array.from(hobbies).every(hb => hb.checked);
+  selectAll.checked = allChecked;
+  render();
+}));
+
+// Handle "Select All" checkbox logic
+selectAll.addEventListener("change", () => {
+  hobbies.forEach(h => h.checked = selectAll.checked);
+  render();
+});
+
+// Handle reset button
+resetBtn.addEventListener("click", () => {
+  const form = document.getElementById("mainForm");
+  if (form) form.reset(); // only if form exists
+  output.value = "";
+});
+
+// Initial render
+render();
