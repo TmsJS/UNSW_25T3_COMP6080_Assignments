@@ -603,61 +603,75 @@ function showChannel(channelId) {
       saveBtn.style.color = 'white';
 
       // ---------- event for join/leave --------
-			actionBtn.addEventListener('click', async () => {
-			  const willLeave = isMember; // capture current state before click
+			actionBtn.addEventListener('click', () => {
+			  const willLeave = isMember;
 			  const endpoint = willLeave
 			    ? `${API_URL}/channel/${channelId}/leave`
 			    : `${API_URL}/channel/${channelId}/join`;
 
-			  try {
-			    const res = await fetch(endpoint, {
-			      method: 'POST',
-			      headers: { Authorization: `Bearer ${token}` },
+			  fetch(endpoint, {
+			    method: 'POST',
+			    headers: { Authorization: `Bearer ${token}` },
+			  })
+			    .then(res => res.json())
+			    .then(result => {
+			      if (result.error) {
+			        showErrorPopup(result.error);
+			        return Promise.reject('error'); // stop chain
+			      }
+
+			      showErrorPopup(
+			        willLeave ? 'You have left the channel.' : 'You have joined the channel.'
+			      );
+
+			      // Delay 0.5s before refreshing
+			      return new Promise(resolve => setTimeout(resolve, 500));
+			    })
+			    .then(() => {
+			      showChannel(channelId);
+			      loadChannelList();
+			    })
+			    .catch(err => {
+			      if (err !== 'error') showErrorPopup('Network error while joining/leaving channel.');
 			    });
-			    const result = await res.json();
-
-			    if (result.error) {
-			      showErrorPopup(result.error);
-			      return;
-			    }
-
-			    showErrorPopup(
-			      willLeave ? 'You have left the channel.' : 'You have joined the channel.'
-			    );
-
-					await new Promise(resolve => setTimeout(resolve, 500)); // wait 0.5s before refresh
-					showChannel(channelId);
-					loadChannelList();
-			  } catch {
-			    	showErrorPopup('Network error while joining/leaving channel.');
-			  	}
 			});
 
-      // ----------- event for editing channel details ------------
-			saveBtn.addEventListener('click', async () => {
+			// ----------- event for editing channel details ------------
+			saveBtn.addEventListener('click', () => {
 			  const newName = nameInput.value.trim();
 			  const newDesc = descInput.value.trim();
-			  if (!newName) return showErrorPopup('Channel name cannot be empty.');
-
-			  try {
-			    const res = await fetch(`${API_URL}/channel/${channelId}`, {
-			      method: 'PUT',
-			      headers: {
-			        'Content-Type': 'application/json',
-			        Authorization: `Bearer ${token}`,
-			      },
-			      body: JSON.stringify({ name: newName, description: newDesc }),
-			    });
-			    const resp = await res.json();
-			    if (resp.error) return showErrorPopup(resp.error);
-
-			    showErrorPopup('Channel updated successfully.');
-			    await new Promise(resolve => setTimeout(resolve, 500));
-			    showChannel(channelId);
-			    loadChannelList();
-			  } catch {
-			    showErrorPopup('Network error while updating channel.');
+			  if (!newName) {
+			    showErrorPopup('Channel name cannot be empty.');
+			    return;
 			  }
+
+			  fetch(`${API_URL}/channel/${channelId}`, {
+			    method: 'PUT',
+			    headers: {
+			      'Content-Type': 'application/json',
+			      Authorization: `Bearer ${token}`,
+			    },
+			    body: JSON.stringify({ name: newName, description: newDesc }),
+			  })
+			    .then(res => res.json())
+			    .then(resp => {
+			      if (resp.error) {
+			        showErrorPopup(resp.error);
+			        return Promise.reject('error'); // stop chain
+			      }
+
+			      showErrorPopup('Channel updated successfully.');
+
+			      // simulate delay before refreshing
+			      return new Promise(resolve => setTimeout(resolve, 500));
+			    })
+			    .then(() => {
+			      showChannel(channelId);
+			      loadChannelList();
+			    })
+			    .catch(err => {
+			      if (err !== 'error') showErrorPopup('Network error while updating channel.');
+			    });
 			});
 
       // Append to dashboard
@@ -1108,6 +1122,7 @@ function refreshPinnedMessages(channelId) {
         pinnedSection.innerHTML += '<p>No pinned messages.</p>';
         return;
       }
+
       pinnedMessages.forEach(msg => {
         const pinDiv = document.createElement('div');
         pinDiv.textContent = `${msg.sender}: ${msg.message}`;
