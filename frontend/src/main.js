@@ -438,3 +438,70 @@ function showCreateChannelForm() {
 }
 
 
+// -----------2.2.3 Viewing & Editing Channel Details-----------
+function showChannel(channelId) {
+  const token = localStorage.getItem('token');
+  const main = document.querySelector('main');
+  const sidebar = document.getElementById('channel-list');
+
+  // Keep sidebar always visible
+  main.innerHTML = '';
+  if (sidebar) main.appendChild(sidebar);
+
+  // Fetch channel info
+  fetch(`${API_URL}/channel/${channelId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return showErrorPopup(data.error);
+
+      const c = data;
+      const container = document.createElement('div');
+      container.id = 'channel-details-container';
+      container.style.marginLeft = '260px';
+      container.style.padding = '20px';
+      container.style.border = '1px solid #ddd';
+      container.style.borderRadius = '8px';
+      container.style.width = '60%';
+
+      // ---- Channel name ----
+      const nameLabel = document.createElement('label');
+      nameLabel.textContent = 'Channel Name:';
+      const nameInput = document.createElement('input');
+      nameInput.value = c.name;
+      nameInput.style.display = 'block';
+      nameInput.style.marginBottom = '10px';
+      nameInput.disabled = !c.joined; // editable only if user is in channel
+
+      // ---- Channel description ----
+      const descLabel = document.createElement('label');
+      descLabel.textContent = 'Description:';
+      const descInput = document.createElement('textarea');
+      descInput.value = c.description;
+      descInput.style.display = 'block';
+      descInput.style.marginBottom = '10px';
+      descInput.rows = 3;
+      descInput.disabled = !c.joined;
+
+      // ---- Channel info ----
+      const info = document.createElement('p');
+      info.textContent = `${c.private ? 'Private' : 'Public'} channel • Created by ${
+        c.creator
+      } • ${new Date(c.createdAt).toLocaleString()}`;
+
+      // ---- Action button (join/leave) ----
+      const actionBtn = document.createElement('button');
+      actionBtn.textContent = c.joined ? 'Leave Channel' : 'Join Channel';
+      actionBtn.style.marginRight = '10px';
+
+      // ---- Save edit button (only if joined) ----
+      const saveBtn = document.createElement('button');
+      saveBtn.textContent = 'Save Changes';
+      saveBtn.style.display = c.joined ? 'inline-block' : 'none';
+      saveBtn.style.backgroundColor = '#4CAF50';
+      saveBtn.style.color = 'white';
+
+
+}
+
