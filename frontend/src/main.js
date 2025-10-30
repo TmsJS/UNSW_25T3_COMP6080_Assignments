@@ -658,14 +658,6 @@ function showChannel(channelId) {
 			    showErrorPopup('Network error while updating channel.');
 			  }
 			});
-			// Message section container
-			const messageSection = document.createElement('div');
-			messageSection.id = 'message-section';
-			messageSection.style.marginTop = '20px';
-			dashboard.appendChild(messageSection);
-
-			loadMessages(channelId, messageSection);
-
 
       // Append to dashboard
       container.append(
@@ -677,13 +669,90 @@ function showChannel(channelId) {
         actionBtn,
         saveBtn
       );
-      dashboard.append(container);
+      dashboard.append(container);      
+
+			// Message section container
+			const messageSection = document.createElement('div');
+			messageSection.id = 'message-section';
+			messageSection.style.marginTop = '20px';
+			dashboard.appendChild(messageSection);
+
+			// -------- 2.3.1 Viewing channel messages -----------
+			// Load existing messages
+			loadMessages(channelId, messageSection);
+
+
+			// -------- 2.3.3 Sending messages -----------
+			// Users can send new messages from the single channel screen via 
+			// 1.an input field [Input or Textarea with id: message-input] and 
+			// 2.a send button [DOMElement with id: message-send-button] with no click.
+			// ====== Message Input Area ======
+			const messageForm = document.createElement('div');
+			messageForm.id = 'message-form';
+			messageForm.style.display = 'flex';
+			messageForm.style.gap = '10px';
+			messageForm.style.marginTop = '20px';
+			messageForm.style.padding = '10px';
+			messageForm.style.borderTop = '1px solid #ddd';
+
+			// 1.Input field
+			const messageInput = document.createElement('textarea');
+			messageInput.id = 'message-input';
+			messageInput.placeholder = 'Type your message...';
+			messageInput.style.flex = '1';
+			messageInput.style.height = '50px';
+			messageInput.style.resize = 'none';
+			messageInput.style.padding = '8px';
+			messageInput.style.borderRadius = '6px';
+			messageInput.style.border = '1px solid #ccc';
+
+			// 2.Send button
+			const sendBtn = document.createElement('button');
+			sendBtn.id = 'message-send-button';
+			sendBtn.textContent = 'Send';
+			sendBtn.style.padding = '10px 15px';
+			sendBtn.style.borderRadius = '6px';
+			sendBtn.style.cursor = 'pointer';
+
+			// Handle sending
+			sendBtn.addEventListener('click', () => {
+			  sendMessage(channelId, messageInput.value, messageInput, messageSection);
+			});
+
+			// Append input + button to message form
+			messageForm.append(messageInput, sendBtn);
+
+			// Append message form to dashboard (below message section)
+			dashboard.appendChild(messageForm);
+
+
+
     })
     .catch(() => showErrorPopup('Failed to load channel details.'));
 }
 
 // ================== 2.3. Milestone 3 - Channel messages (18%) ==================
-// 
+// Milestone 3 focuses on the display and interaction of messages on a single channel screen.
+
+// -------- 2.3.1 Viewing channel messages -----------
+// Each message [DOMElement with class: message-container] should display 
+// 1.the sender's name and 
+// 2.profile photo, and 
+// 3.message timestamp (as a time/date not as an ISO string, flexible to whatever you think is user-friendly).
+function loadMessages(channelId, container) {
+  const token = localStorage.getItem('token');
+  fetch(`${API_URL}/message/${channelId}?start=0`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return showErrorPopup(data.error);
+      container.innerHTML = ''; 
+      // Message should be displayed in reverse-chronolgoical order 
+      // (Newest comes to the bottom).
+      data.messages.reverse().forEach(msg => renderMessage(msg, container));
+    });
+}
 
 function renderMessage(msg, parent) {
   const container = document.createElement('div');
@@ -694,7 +763,7 @@ function renderMessage(msg, parent) {
   container.style.alignItems = 'flex-start';
   container.style.gap = '10px';
 
-  // --- Profile image ---
+  // 2.Profile photo 
   const img = document.createElement('img');
   img.className = 'message-avatar';
   img.style.width = '40px';
@@ -703,21 +772,25 @@ function renderMessage(msg, parent) {
   img.style.objectFit = 'cover';
 
   if (msg.senderImg) {
-    img.src = msg.senderImg; // 有头像
+    img.src = msg.senderImg; 
   } else {
-    img.src = 'default-avatar.png'; // 没头像就用默认图
+  	//If the user has no profile photo, the frontend should use a default image.
+    img.src = 'default-avatar.png'; 
   }
 
   // --- Content block ---
   const content = document.createElement('div');
+  // 1.the sender's name 
   const name = document.createElement('strong');
   name.textContent = msg.sender;
 
+  // 3.message timestamp
   const time = document.createElement('span');
   time.textContent = `  •  ${new Date(msg.sentAt).toLocaleString()}`;
   time.style.color = '#777';
   time.style.fontSize = '0.9em';
 
+	// 4.messages 
   const text = document.createElement('p');
   text.textContent = msg.message;
   text.style.margin = '5px 0 0 0';
@@ -727,15 +800,4 @@ function renderMessage(msg, parent) {
   parent.appendChild(container);
 }
 
-function loadMessages(channelId, container) {
-  const token = localStorage.getItem('token');
-  fetch(`${API_URL}/message/${channelId}?start=0`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-    .then(res => res.json())
-    .then(data => {
-      if (data.error) return showErrorPopup(data.error);
-      container.innerHTML = ''; // 清空旧内容
-      data.messages.reverse().forEach(msg => renderMessage(msg, container));
-    });
-}
+
