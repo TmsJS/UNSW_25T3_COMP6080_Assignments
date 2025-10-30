@@ -847,6 +847,12 @@ function renderMessage(msg, parent, channelId) {
       editMessage(msg, channelId);
     });
 	  container.appendChild(editBtn);
+
+
+		// ---------- 2.3.6 Reacting to messages ----------
+		const reactionBar = addReactionBar(msg, channelId);
+		content.appendChild(reactionBar);
+
 	}
 
 }
@@ -949,5 +955,79 @@ function editMessage(msg, channelId) {
       
     })
     .catch(() => showErrorPopup('Network error while editing message.'));
+}
+
+// -------- 2.3.6 Reacting to messages ---------------
+// Render emoji reaction buttons for a single message
+function addReactionBar(msg, channelId) {
+  const reactionBar = document.createElement('div');
+  reactionBar.style.marginTop = '5px';
+  reactionBar.style.display = 'flex';
+  reactionBar.style.alignItems = 'center';
+  reactionBar.style.gap = '8px';
+
+  // You should provide at least 3 different reactions.
+	// Reactions must be UTF-8 emojis.
+  const emojis = ['👍', '❤️', '😂'];
+
+  emojis.forEach(emoji => {
+    const btn = document.createElement('button');
+    btn.textContent = emoji;
+    btn.className = 'reaction-button';
+    btn.style.border = 'none';
+    btn.style.background = 'transparent';
+    btn.style.cursor = 'pointer';
+    btn.style.fontSize = '20px';
+    btn.style.opacity = '0.5';
+
+    const userId = parseInt(localStorage.getItem('userId'));
+    const reacted = msg.reacts?.some(r => r.user === userId && r.react === emoji);
+    if (reacted) btn.style.opacity = '1';
+
+    btn.addEventListener('click', () => handleReactionClick(btn, emoji, msg, channelId));
+    reactionBar.appendChild(btn);
+  });
+
+  return reactionBar;
+}
+// -------- 2.3.6 Reacting to messages ---------------
+//  Reaction Click Logic 
+// Users can react and unreact to messages.
+// This is reflected on the screen
+function handleReactionClick(button, emoji, msg, channelId) {
+  const token = localStorage.getItem('token');
+  const userId = parseInt(localStorage.getItem('userId'));
+  const reacted = msg.reacts?.some(r => r.user === userId && r.react === emoji);
+
+
+  const endpoint = reacted
+    ? `${API_URL}/message/unreact/${channelId}/${msg.id}`
+    : `${API_URL}/message/react/${channelId}/${msg.id}`;
+
+  fetch(endpoint, {
+    method: 'POST', 
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ react: emoji }),
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return showErrorPopup(data.error);
+
+      if (reacted) {
+        msg.reacts = msg.reacts.filter(r => !(r.user === userId && r.react === emoji));
+      } else {
+        msg.reacts = [...(msg.reacts || []), { user: userId, react: emoji }];
+      }
+
+      const newReacted = msg.reacts.some(r => r.user === userId && r.react === emoji);
+      button.style.opacity = newReacted ? '1' : '0.5';
+
+      const messageSection = document.getElementById('message-section');
+      loadMessages(channelId, messageSection);
+    })
+    .catch(() => showErrorPopup('Network error while reacting.'));
 }
 
