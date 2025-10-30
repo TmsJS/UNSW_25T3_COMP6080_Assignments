@@ -750,11 +750,11 @@ function loadMessages(channelId, container) {
       container.innerHTML = ''; 
       // Message should be displayed in reverse-chronolgoical order 
       // (Newest comes to the bottom).
-      data.messages.reverse().forEach(msg => renderMessage(msg, container));
+      data.messages.reverse().forEach(msg => renderMessage(msg, container, channelId));
     });
 }
 
-function renderMessage(msg, parent) {
+function renderMessage(msg, parent, channelId) {
   const container = document.createElement('div');
   container.className = 'message-container';
   container.style.borderBottom = '1px solid #ddd';
@@ -798,6 +798,28 @@ function renderMessage(msg, parent) {
   content.append(name, time, text);
   container.append(img, content);
   parent.appendChild(container);
+
+  // ---- 2.3.4 Deleting messages ----
+  // Users can delete their own messages they see displayed from the single channel screen
+  // via a delete button [DOMElement with class: message-delete-button].
+	const currentUserId = parseInt(localStorage.getItem('userId')); // userId in 2.1.1 login 
+	if (msg.sender === currentUserId) {
+	  const deleteBtn = document.createElement('button');
+	  deleteBtn.className = 'message-delete-button';
+	  deleteBtn.textContent = 'Delete';
+	  deleteBtn.style.marginLeft = '10px';
+	  deleteBtn.style.background = '#f88';
+	  deleteBtn.style.border = 'none';
+	  deleteBtn.style.borderRadius = '4px';
+	  deleteBtn.style.cursor = 'pointer';
+
+	  deleteBtn.addEventListener('click', () => {
+	   deleteMessage(msg.id, channelId, parent);
+	  });
+
+	  container.appendChild(deleteBtn);
+	}
+
 }
 
 // -------- 2.3.3 Sending messages -----------
@@ -831,4 +853,33 @@ function sendMessage(channelId, text, messageInput, messageSection) {
     })
     .catch(() => showErrorPopup('Network error while sending message.'));
 }
+
+
+// ---- 2.3.4 Deleting messages ----
+// ---------- Delete Message Helper Function ----------
+function deleteMessage(messageId, channelId, messageSection) {
+  const token = localStorage.getItem('token');
+
+  if (!confirm('Are you sure you want to delete this message?')) {
+    return;
+  }
+
+  fetch(`${API_URL}/message/${channelId}/${messageId}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        showErrorPopup(data.error);
+      } else {
+        showErrorPopup('Message deleted successfully.');
+        loadMessages(channelId, messageSection);
+      }
+    })
+    .catch(() => showErrorPopup('Network error while deleting message.'));
+}
+
 
