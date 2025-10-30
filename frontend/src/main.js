@@ -123,8 +123,9 @@ function showLoginPage() {
         } else {
         //login success
           message.textContent = 'Login successful!';
-          // store token into broswer local storage
+          // store token&userId into broswer local storage
           localStorage.setItem('token', data.token);
+					localStorage.setItem('userId', data.userId);
 
           //Go to Homepage
           //Once a user has registered or logged in, they should arrive on the home page.
@@ -270,11 +271,11 @@ function showDashboard() {
     showLoginPage(); // return to login page
   });
 
-  // Load channel list automatically
+  // ------------ Load channel list in Homepage -------------
   loadChannelList();
 }
 
-// Load Login Form 
+// ---------------------------- Main func: Load Login Form ----------------------------
 showLoginPage();
 
 
@@ -284,15 +285,17 @@ showLoginPage();
 
 // ------------2.2.1 View Channel List------------
 function loadChannelList() {
-  // The application should present a list of all [public] channels created. 
+  // 1.The application should present a list of all [public] channels created. 
   // This will be visible on every screen for a logged-in user.
-  // The user should also be able to see a list of all private channels they have joined. 
+  // 2.The user should also be able to see a list of all private channels they have joined. 
   // This will be visible on every screen for a logged-in user.
   // The two types of channels should be distinguishable visually.
 
   const token = localStorage.getItem('token');
+  const currentUserId = parseInt(localStorage.getItem('userId')) || null;
   const dashboard = document.getElementById('dashboard-container');
-	
+
+  // 1.Create Sidebar
 	let sidebar = document.getElementById('channel-list');
 	if (!sidebar) {
 	  sidebar = document.createElement('div');
@@ -325,38 +328,59 @@ function loadChannelList() {
     .then(data => {
       if (data.error) return showErrorPopup(data.error);
 
-      data.channels.forEach(ch => {
-        const item = document.createElement('div');
-        item.className = 'channel-container';
-        item.textContent = ch.name;
+			data.channels.forEach(ch => {
+			  // Skip private channels the user has NOT joined
+			  if (ch.private) {
+			    const isCreator = ch.creator === currentUserId;
+			    const isMember = Array.isArray(ch.members) && ch.members.includes(currentUserId);
+			    
+			    if (!isCreator && !isMember) {
+			      return;
+			    }
+			  }
 
-        // visually distinguish private/public
-        item.style.color = ch.private ? 'red' : 'green';
-        item.style.cursor = 'pointer';
-        item.style.marginBottom = '5px';
+			  //Selecting a channel [DOMElement with class: channel-container] should 
+			  //take the user to the single channel screen. 
+			  //This single channel screen should show the channel's messages 
+			  //and other features (implemented in 2.3).
 
-        // click to open channel detail screen
-        item.addEventListener('click', () => showChannel(ch.id));
+			  // channel-container
+			  const item = document.createElement('div');
+			  item.className = 'channel-container';//[DOMElement with class: channel-container]
+			  item.textContent = ch.name;
 
-        listContainer.appendChild(item);
-      });
+			  // visually distinguish private/public
+			  item.style.color = ch.private ? 'red' : 'green';
+			  item.style.cursor = 'pointer';
+			  item.style.marginBottom = '5px';
+
+			  // when user click channel, Go To 2.2.3 showChannel
+			  item.addEventListener('click', () => showChannel(ch.id));
+			  listContainer.appendChild(item);
+			});
     })
     .catch(() => showErrorPopup('Failed to load channels.'));
 
-  
-  // Add "Create Channel" button
+  // Users should be able to create a new channel via some kind of form.
+	// The trigger [DOMElement with id: create-channel-button] to display 
+  // the form [DOMElement with id: create-channel-container] should be accessible 
+  // on dashboard screen without any clicks.
+
+  // Add "Create Channel" button in Chanel list
   const createBtn = document.createElement('button');
-  createBtn.id = 'create-channel-button';
+  createBtn.id = 'create-channel-button';//[DOMElement with id: create-channel-button]
   createBtn.textContent = '+ Create Channel';
   createBtn.style.display = 'block';
   createBtn.style.marginBottom = '10px';
+  // --------if the user click '+ Create Channel' button in chanel list
+  // Go To 2.2.2 Create a new Channel
   createBtn.addEventListener('click', showCreateChannelForm);
-
+  // show createBtn in sidebar
   sidebar.appendChild(createBtn);
 
 }
 
-// ------------2.2.2 Create Channel Form------------
+// ------------2.2.2 Create a new Channel ------------
 // Users should be able to create a new channel via some kind of form.
 function showCreateChannelForm() {
   const sidebar = document.getElementById('channel-list');
