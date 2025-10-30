@@ -1,7 +1,7 @@
 import { BACKEND_PORT } from './config.js';
 const API_URL = `http://localhost:${BACKEND_PORT}`;
 
-// ================== Milestone 1 =========================
+// ================== Milestone 1  - Registration & Login (15%) =========================
 // Milestone 1  focuses on the basic user interface to register and log in to the site.
 
 // ---------- 2.1.3 Error Popup ----------
@@ -279,17 +279,17 @@ function showDashboard() {
 showLoginPage();
 
 
-// ================== Milestone 2 =========================
+// ================== Milestone 2 - Creating and viewing channels (10%) =========================
 // Milestone 2 focuses on creating channels, and viewing the basic channel screen layout 
 // for a single channel.
 
 // ------------2.2.1 View Channel List------------
+// 1.The application should present a list of all [public] channels created. 
+// This will be visible on every screen for a logged-in user.
+// 2.The user should also be able to see a list of all private channels they have joined. 
+// This will be visible on every screen for a logged-in user.
+// The two types of channels should be distinguishable visually.
 function loadChannelList() {
-  // 1.The application should present a list of all [public] channels created. 
-  // This will be visible on every screen for a logged-in user.
-  // 2.The user should also be able to see a list of all private channels they have joined. 
-  // This will be visible on every screen for a logged-in user.
-  // The two types of channels should be distinguishable visually.
 
   const token = localStorage.getItem('token');
   const currentUserId = parseInt(localStorage.getItem('userId')) || null;
@@ -475,12 +475,13 @@ function showCreateChannelForm() {
   });
 }
 
+// -----------2.2.3 Viewing & Editing Channel Details-----------
 // When viewing a single channel screen, certain information should be accessible/visible immediately.
 // This information [DOMElement with id: channel-details-container] includes 
 // 1.the name of the channel, 2.description, 3.public/private setting, 
 // 4.creation timestamp (as a time/date not as an ISO string, flexible to whatever you think is user-friendly), 
 // 5.and name of the creator of the channel.
-// -----------2.2.3 Viewing & Editing Channel Details-----------
+
 function showChannel(channelId) {
   const token = localStorage.getItem('token');
   const dashboard = document.getElementById('dashboard-container');
@@ -490,8 +491,11 @@ function showChannel(channelId) {
  	if (dashboard) {
   	// Keep sidebar always visible
     const sidebarNode = sidebar;
-    dashboard.innerHTML = '';
-    dashboard.appendChild(sidebarNode);
+		if (dashboard) {
+		  [...dashboard.children].forEach(node => {
+		    if (node.id !== 'channel-list') node.remove();
+		  });
+		}
   }
  
   // Fetch channel info
@@ -502,59 +506,6 @@ function showChannel(channelId) {
     .then(data => {
     		// a.If the user is not a member of the channel, they do not need to see the channel details,
     		// but should be given a way to join the channel.
-        if (data.error) {
-			    // If user is not a member of this channel
-			    if (data.error === 'Authorised user is not a member of this channel') {
-			      const dashboard = document.getElementById('dashboard-container');
-			      const sidebar = document.getElementById('channel-list');
-
-			      // Clear right side content but keep sidebar
-			      if (dashboard) {
-			        const sidebarNode = sidebar;
-			        dashboard.innerHTML = '';
-			        dashboard.appendChild(sidebarNode);
-			      }
-
-			      // Create join view
-			      const joinContainer = document.createElement('div');
-			      joinContainer.style.marginLeft = '260px';
-			      joinContainer.style.padding = '20px';
-			      joinContainer.style.border = '1px solid #ccc';
-			      joinContainer.style.borderRadius = '8px';
-			      joinContainer.style.width = '60%';
-
-			      const msg = document.createElement('p');
-			      msg.textContent = 'You are not a member of this channel.';
-
-			      const joinBtn = document.createElement('button');
-			      joinBtn.textContent = 'Join Channel';
-			      joinBtn.style.marginTop = '10px';
-			      joinBtn.addEventListener('click', () => {
-			        fetch(`${API_URL}/channel/${channelId}/join`, {
-			          method: 'POST',
-			          headers: { Authorization: `Bearer ${token}` },
-			        })
-			          .then(res => res.json())
-			          .then(result => {
-			            if (result.error) {
-			              showErrorPopup(result.error);
-			            } else {
-			              showErrorPopup('You joined this channel successfully.');
-			              showChannel(channelId); // reload details after joining
-			              loadChannelList(); // refresh sidebar
-			            }
-			          })
-			          .catch(() => showErrorPopup('Network error while joining channel.'));
-			      });
-
-			      joinContainer.append(msg, joinBtn);
-			      dashboard.append(joinContainer);
-			      return;
-			    }
-
-			    // Otherwise other errors
-			    return showErrorPopup(data.error);
-			  }
 
       const c = data;
 			const currentUserId = parseInt(localStorage.getItem('userId')) || null;
@@ -652,58 +603,61 @@ function showChannel(channelId) {
       saveBtn.style.color = 'white';
 
       // ---------- event for join/leave --------
-      actionBtn.addEventListener('click', () => {
-        const endpoint = isMember
-          ? `${API_URL}/channel/${channelId}/leave`
-          : `${API_URL}/channel/${channelId}/join`;
+			actionBtn.addEventListener('click', async () => {
+			  const willLeave = isMember; // capture current state before click
+			  const endpoint = willLeave
+			    ? `${API_URL}/channel/${channelId}/leave`
+			    : `${API_URL}/channel/${channelId}/join`;
 
-        fetch(endpoint, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        })
-          .then(res => res.json())
-          .then(result => {
-            if (result.error) showErrorPopup(result.error);
-            else {
-              showErrorPopup(
-                c.joined ? 'You have left the channel.' : 'You have joined the channel.'
-              );
-      
-              showChannel(channelId); // reload to refresh UI
-      				loadChannelList(); // refresh sidebar list
-            }
-          })
-          .catch(() => showErrorPopup('Network error while joining/leaving channel.'));
-      });
+			  try {
+			    const res = await fetch(endpoint, {
+			      method: 'POST',
+			      headers: { Authorization: `Bearer ${token}` },
+			    });
+			    const result = await res.json();
+
+			    if (result.error) {
+			      showErrorPopup(result.error);
+			      return;
+			    }
+
+			    showErrorPopup(
+			      willLeave ? 'You have left the channel.' : 'You have joined the channel.'
+			    );
+
+					await new Promise(resolve => setTimeout(resolve, 500)); // wait 0.5s before refresh
+					showChannel(channelId);
+					loadChannelList();
+			  } catch {
+			    	showErrorPopup('Network error while joining/leaving channel.');
+			  	}
+			});
 
       // ----------- event for editing channel details ------------
-      saveBtn.addEventListener('click', () => {
-        const newName = nameInput.value.trim();
-        const newDesc = descInput.value.trim();
+			saveBtn.addEventListener('click', async () => {
+			  const newName = nameInput.value.trim();
+			  const newDesc = descInput.value.trim();
+			  if (!newName) return showErrorPopup('Channel name cannot be empty.');
 
-        if (!newName) {
-          showErrorPopup('Channel name cannot be empty.');
-          return;
-        }
+			  try {
+			    const res = await fetch(`${API_URL}/channel/${channelId}`, {
+			      method: 'PUT',
+			      headers: {
+			        'Content-Type': 'application/json',
+			        Authorization: `Bearer ${token}`,
+			      },
+			      body: JSON.stringify({ name: newName, description: newDesc }),
+			    });
+			    const resp = await res.json();
+			    if (resp.error) return showErrorPopup(resp.error);
 
-        fetch(`${API_URL}/channel/${channelId}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            name: newName,
-            description: newDesc,
-          }),
-        })
-          .then(res => res.json())
-          .then(resp => {
-            if (resp.error) showErrorPopup(resp.error);
-            else showErrorPopup('Channel updated successfully.');
-          })
-          .catch(() => showErrorPopup('Network error while updating channel.'));
-      });
+			    showErrorPopup('Channel updated successfully.');
+			    await new Promise(resolve => setTimeout(resolve, 500));
+			    showChannel(channelId);
+			  } catch {
+			    showErrorPopup('Network error while updating channel.');
+			  }
+			});
 
       // Append to dashboard
       container.append(
@@ -719,4 +673,7 @@ function showChannel(channelId) {
     })
     .catch(() => showErrorPopup('Failed to load channel details.'));
 }
+
+// ================== 2.3. Milestone 3 - Channel messages (18%) ==================
+// 
 
