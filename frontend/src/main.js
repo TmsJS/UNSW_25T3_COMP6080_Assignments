@@ -350,6 +350,91 @@ function loadChannelList() {
 
 }
 
+// ------------2.2.2 Create Channel Form------------
+// Users should be able to create a new channel via some kind of form.
+function showCreateChannelForm() {
+  const sidebar = document.getElementById('channel-list');
 
+  // Avoid duplicate form
+  const existingForm = document.getElementById('create-channel-container');
+  if (existingForm) existingForm.remove();
+
+  // Create form container
+  const form = document.createElement('div');
+  form.id = 'create-channel-container';
+  form.style.borderTop = '1px solid #ccc';
+  form.style.marginTop = '10px';
+  form.style.paddingTop = '10px';
+
+  // --- Channel Name ---
+  const nameInput = document.createElement('input');
+  nameInput.id = 'create-channel-name';
+  nameInput.placeholder = 'Channel Name';
+  nameInput.style.display = 'block';
+
+  // --- Channel Description (optional) ---
+  const descInput = document.createElement('input');
+  descInput.id = 'create-channel-description';
+  descInput.placeholder = 'Description (optional)';
+  descInput.style.display = 'block';
+
+  // --- Private Checkbox ---
+  const privateInput = document.createElement('input');
+  privateInput.type = 'checkbox';
+  privateInput.id = 'create-channel-is-private';
+  const privateLabel = document.createElement('label');
+  privateLabel.textContent = 'Private Channel';
+  privateLabel.htmlFor = 'create-channel-is-private';
+  privateLabel.style.marginLeft = '5px';
+
+  // --- Submit Button ---
+  const submitBtn = document.createElement('button');
+  submitBtn.id = 'create-channel-submit';
+  submitBtn.textContent = 'Create Channel';
+  submitBtn.style.display = 'block';
+  submitBtn.style.marginTop = '10px';
+
+  // Append form elements
+  form.append(nameInput, descInput, privateInput, privateLabel, submitBtn);
+  sidebar.appendChild(form);
+
+  // --- Handle Submit ---
+  submitBtn.addEventListener('click', () => {
+    const name = nameInput.value.trim();
+    const desc = descInput.value.trim() || 'No description';  // backend requires it
+    const isPrivate = privateInput.checked;
+    const token = localStorage.getItem('token');
+
+    // Frontend validation
+    if (!name) {
+      showErrorPopup('Channel name is required.');
+      return;
+    }
+
+    // Send POST request to backend
+    fetch(`${API_URL}/channel`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        name: name,
+        description: desc,
+        private: isPrivate,
+      }),
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.error) {
+          showErrorPopup(data.error);
+        } else {
+          showErrorPopup('Channel created successfully.');
+          loadChannelList(); // Refresh sidebar after creation
+        }
+      })
+      .catch(() => showErrorPopup('Network error while creating channel.'));
+  });
+}
 
 
