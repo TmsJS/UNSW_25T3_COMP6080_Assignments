@@ -557,6 +557,48 @@ function showChannel(channelId) {
 			  }
 
       const c = data;
+			const currentUserId = parseInt(localStorage.getItem('userId')) || null;
+			const isMember = Array.isArray(c.members) && c.members.includes(currentUserId);
+
+			if (!isMember) {
+			  // user not in this channel
+			  const joinContainer = document.createElement('div');
+			  joinContainer.style.marginLeft = '260px';
+			  joinContainer.style.padding = '20px';
+			  joinContainer.style.border = '1px solid #ccc';
+			  joinContainer.style.borderRadius = '8px';
+			  joinContainer.style.width = '60%';
+
+			  const msg = document.createElement('p');
+			  msg.textContent = 'You are not a member of this channel.';
+
+			  const joinBtn = document.createElement('button');
+			  joinBtn.textContent = 'Join Channel';
+			  joinBtn.style.marginTop = '10px';
+			  joinBtn.addEventListener('click', () => {
+			    fetch(`${API_URL}/channel/${channelId}/join`, {
+			      method: 'POST',
+			      headers: { Authorization: `Bearer ${token}` },
+			    })
+			      .then(res => res.json())
+			      .then(result => {
+			        if (result.error) {
+			          showErrorPopup(result.error);
+			        } else {
+			          showErrorPopup('You joined this channel successfully.');
+			          showChannel(channelId); // reload details
+			          loadChannelList(); // refresh sidebar
+			        }
+			      })
+			      .catch(() => showErrorPopup('Network error while joining channel.'));
+			  });
+
+			  joinContainer.append(msg, joinBtn);
+			  dashboard.append(joinContainer);
+			  return;
+			}
+
+
       const container = document.createElement('div');
       container.id = 'channel-details-container';
       container.style.marginLeft = '260px';
@@ -565,6 +607,13 @@ function showChannel(channelId) {
       container.style.borderRadius = '8px';
       container.style.width = '60%';
 
+			// a.If the user is not a member of the channel, they do not need to see the channel details, 
+      // but should be given a way to join the channel.
+			// b.If the user is a member of the channel, 
+			// b(1) there should be an option to leave the channel.
+			// b(2) Users should be able to edit the channel's name and description in some way. 
+			// Channel details can only be edited by users who are in the channel.
+
       // 1.Channel name 
       const nameLabel = document.createElement('label');
       nameLabel.textContent = 'Channel Name:';
@@ -572,9 +621,7 @@ function showChannel(channelId) {
       nameInput.value = c.name;
       nameInput.style.display = 'block';
       nameInput.style.marginBottom = '10px';
-
-
-      nameInput.disabled = !c.joined; // editable only if user is in channel
+      nameInput.disabled = !isMember; // editable only if user is in channel
 
       // 2. Channel description 
       const descLabel = document.createElement('label');
@@ -584,7 +631,7 @@ function showChannel(channelId) {
       descInput.style.display = 'block';
       descInput.style.marginBottom = '10px';
       descInput.rows = 3;
-      descInput.disabled = !c.joined;
+      descInput.disabled = !isMember;
 
       // 3. public/private setting
       const info = document.createElement('p');
@@ -592,21 +639,21 @@ function showChannel(channelId) {
         c.creator
       } • ${new Date(c.createdAt).toLocaleString()}`;
 
-      // ---- Action button (join/leave) ----
+      // 4. Action button (join/leave)
       const actionBtn = document.createElement('button');
-      actionBtn.textContent = c.joined ? 'Leave Channel' : 'Join Channel';
+      actionBtn.textContent = isMember ? 'Leave Channel' : 'Join Channel';
       actionBtn.style.marginRight = '10px';
 
-      // ---- Save edit button (only if joined) ----
+      // 5.Save edit button (only if joined)
       const saveBtn = document.createElement('button');
       saveBtn.textContent = 'Save Changes';
-      saveBtn.style.display = c.joined ? 'inline-block' : 'none';
+      saveBtn.style.display = isMember ? 'inline-block' : 'none';
       saveBtn.style.backgroundColor = '#4CAF50';
       saveBtn.style.color = 'white';
 
-      // Add event for join/leave
+      // ---------- event for join/leave --------
       actionBtn.addEventListener('click', () => {
-        const endpoint = c.joined
+        const endpoint = isMember
           ? `${API_URL}/channel/${channelId}/leave`
           : `${API_URL}/channel/${channelId}/join`;
 
@@ -621,13 +668,15 @@ function showChannel(channelId) {
               showErrorPopup(
                 c.joined ? 'You have left the channel.' : 'You have joined the channel.'
               );
-              loadChannelList();
+      
+              showChannel(channelId); // reload to refresh UI
+      				loadChannelList(); // refresh sidebar list
             }
           })
           .catch(() => showErrorPopup('Network error while joining/leaving channel.'));
       });
 
-      // Add event for editing channel details
+      // ----------- event for editing channel details ------------
       saveBtn.addEventListener('click', () => {
         const newName = nameInput.value.trim();
         const newDesc = descInput.value.trim();
