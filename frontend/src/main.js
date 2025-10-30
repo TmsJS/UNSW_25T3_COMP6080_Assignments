@@ -1,6 +1,60 @@
 import { BACKEND_PORT } from './config.js';
 const API_URL = `http://localhost:${BACKEND_PORT}`;
 
+// ---------- 2.1.3 Error Popup ----------
+// Whenever the frontend or backend produces an error, there shall be an error popup 
+// [DOMElement with id: error-body] on the screen with a message 
+// (either a message derived from the backend error response, 
+// or one meaningfully created on the frontend).
+function showErrorPopup(messageText) {
+  // Remove existing popup if any
+  const existing = document.getElementById('error-body');
+  if (existing) existing.remove();
+
+  // Create popup container
+  const popup = document.createElement('div');
+  //[DOMElement with id: error-body]
+  popup.id = 'error-body';
+  popup.style.position = 'fixed';
+  popup.style.top = '30%';
+  popup.style.left = '50%';
+  popup.style.transform = 'translate(-50%, -50%)';
+  popup.style.backgroundColor = '#fff';
+  popup.style.border = '1px solid #ccc';
+  popup.style.padding = '20px';
+  popup.style.boxShadow = '0 0 10px rgba(0,0,0,0.3)';
+  popup.style.zIndex = '9999';
+  popup.style.borderRadius = '10px';
+  popup.style.width = '300px';
+  popup.style.textAlign = 'center';
+
+  // Message text
+  const message = document.createElement('p');
+  message.textContent = messageText;
+
+
+  // This popup can be closed/removed/deleted by pressing an "x" or "close" button. 
+  // Close button
+  const close = document.createElement('button');
+  // [DOMElement with id: error-close]
+  close.id = 'error-close';
+  close.textContent = 'X';
+  close.style.marginTop = '10px';
+  close.style.backgroundColor = '#f44336';
+  close.style.color = '#fff';
+  close.style.border = 'none';
+  close.style.padding = '5px 10px';
+  close.style.cursor = 'pointer';
+
+  // ------- Close event ----------
+  close.addEventListener('click', () => {
+    popup.remove();
+  });
+
+  popup.append(message, close);
+  document.body.appendChild(popup);
+}
+
 //----------- 2.1.1. Login form-------------
 //When the user isn't logged in, the site shall present a login form 
 function showLoginPage() {
@@ -62,7 +116,7 @@ function showLoginPage() {
       .then((data) => {
       	// login error
         if (data.error) {
-          message.textContent = `${data.error}`;
+          showErrorPopup(data.error);
         } else {//login success
           message.textContent = 'Login successful!';
           // store token into broswer local storage
@@ -78,6 +132,7 @@ function showLoginPage() {
       });
   });
 
+  //-------When the Register button is pressed---------- 
   switchToRegister.addEventListener('click', showRegisterPage);
 }
 
@@ -124,27 +179,28 @@ function showRegisterPage() {
   confirm.placeholder = 'Confirm password';
   confirm.style.display = 'block';
 
-  //5.submit button to register 
+  //5.a submit button to register 
   const button = document.createElement('button');
   //[DOMElement with id: register-submit]
   button.id = 'register-submit';
   button.textContent = 'Register';
   button.style.display = 'block';
 
+  //6.a button to backToLogin Form
   const backToLogin = document.createElement('button');
   backToLogin.textContent = 'Back to login';
   backToLogin.style.display = 'block';
 
-  //error popup message
+  //7.error popup message
   const message = document.createElement('p');
 
   main.append(title, email, name, password, confirm, button, backToLogin, message);
 
+  //---------When the submit button is pressed-----------
   button.addEventListener('click', () => {
-  	//When the submit button is pressed, 
   	//if the two passwords don't match the user should receive an error popup.
     if (password.value !== confirm.value) {
-      message.textContent = 'Passwords do not match';
+      showErrorPopup('Passwords do not match');
       return;
     }
     //If they do match, the form data should be sent to POST /auth/register 
@@ -161,9 +217,9 @@ function showRegisterPage() {
       .then((res) => res.json())
       .then((data) => {
         if (data.error) {
-          message.textContent = `${data.error}`;
+          showErrorPopup(data.error);
         } else {
-          message.textContent = 'Registration successful! Please log in.';
+          showErrorPopup('Registration successful! Please log in.');
           setTimeout(showLoginPage, 500); 
         }
       })
@@ -171,7 +227,8 @@ function showRegisterPage() {
         message.textContent = 'Network error.';
       });
   });
-
+  //---------When the backToLogin button is pressed-----------
+  //Go back to Login Form
   backToLogin.addEventListener('click', showLoginPage);
 }
 
