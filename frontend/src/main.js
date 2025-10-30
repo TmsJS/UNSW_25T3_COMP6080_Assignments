@@ -800,4 +800,35 @@ function renderMessage(msg, parent) {
   parent.appendChild(container);
 }
 
+// -------- 2.3.3 Sending messages -----------
+function sendMessage(channelId, text, messageInput, messageSection) {
+  const token = localStorage.getItem('token');
+
+  // The frontend should validate the message so that empty strings or messages 
+  // containing only whitespace cannot be sent.
+  const trimmed = text.trim();
+  if (!trimmed) {
+    showErrorPopup('Message cannot be empty.');
+    return;
+  }
+
+  fetch(`${API_URL}/message/${channelId}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ message: trimmed }),
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        showErrorPopup(data.error);
+      } else {
+        messageInput.value = '';
+        loadMessages(channelId, messageSection); // refresh messages
+      }
+    })
+    .catch(() => showErrorPopup('Network error while sending message.'));
+}
 
