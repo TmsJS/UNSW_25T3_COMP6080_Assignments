@@ -1,6 +1,9 @@
 import { BACKEND_PORT } from './config.js';
 const API_URL = `http://localhost:${BACKEND_PORT}`;
 
+// ================== Milestone 1 =========================
+// Milestone 1  focuses on the basic user interface to register and log in to the site.
+
 // ---------- 2.1.3 Error Popup ----------
 // Whenever the frontend or backend produces an error, there shall be an error popup 
 // [DOMElement with id: error-body] on the screen with a message 
@@ -55,7 +58,7 @@ function showErrorPopup(messageText) {
   document.body.appendChild(popup);
 }
 
-//----------- 2.1.1. Login form-------------
+//----------- 2.1.1. Login form -------------
 //When the user isn't logged in, the site shall present a login form 
 function showLoginPage() {
   const main = document.querySelector('main');
@@ -101,7 +104,7 @@ function showLoginPage() {
 
   main.append(title, email, password, button, switchToRegister, message);
   
-  //-------When the submit button is pressed,---------- 
+  //-------When the Login button is pressed,---------- 
    button.addEventListener('click', () => {
   //the form data should be sent to POST /auth/login to verify the credentials. 
     fetch(`${API_URL}/auth/login`, {
@@ -117,10 +120,12 @@ function showLoginPage() {
       	// login error
         if (data.error) {
           showErrorPopup(data.error);
-        } else {//login success
+        } else {
+        //login success
           message.textContent = 'Login successful!';
           // store token into broswer local storage
           localStorage.setItem('token', data.token);
+
           //Go to Homepage
           //Once a user has registered or logged in, they should arrive on the home page.
           showDashboard();
@@ -133,6 +138,7 @@ function showLoginPage() {
   });
 
   //-------When the Register button is pressed---------- 
+  // Go to Register Form
   switchToRegister.addEventListener('click', showRegisterPage);
 }
 
@@ -196,7 +202,7 @@ function showRegisterPage() {
 
   main.append(title, email, name, password, confirm, button, backToLogin, message);
 
-  //---------When the submit button is pressed-----------
+  //---------When the Register button is pressed-----------
   button.addEventListener('click', () => {
   	//if the two passwords don't match the user should receive an error popup.
     if (password.value !== confirm.value) {
@@ -264,4 +270,73 @@ function showDashboard() {
   });
 }
 
+// Load Login Form 
 showLoginPage();
+
+
+// ================== Milestone 2 =========================
+// Milestone 2 focuses on creating channels, and viewing the basic channel screen layout 
+// for a single channel.
+
+// 2.2.1 View Channel List
+function loadChannelList() {
+  const token = localStorage.getItem('token');
+
+  // The application should present a list of all [public] channels created. 
+  // This will be visible on every screen for a logged-in user.
+  const sidebar = document.createElement('div');
+  //[DOMElement with id: channel-list] 
+  sidebar.id = 'channel-list';
+  sidebar.style.borderRight = '1px solid #ccc';
+  sidebar.style.padding = '10px';
+  sidebar.style.width = '250px';
+  sidebar.style.minHeight = '100vh';
+  sidebar.style.float = 'left';
+
+  const title = document.createElement('h3');
+  title.textContent = 'Channels';
+  sidebar.appendChild(title);
+
+  // Create "New Channel" button
+  const createBtn = document.createElement('button');
+  createBtn.id = 'create-channel-button';
+  createBtn.textContent = '+ Create Channel';
+  createBtn.style.display = 'block';
+  createBtn.style.marginBottom = '10px';
+  sidebar.appendChild(createBtn);
+
+  // Container for channels
+  const listContainer = document.createElement('div');
+  sidebar.appendChild(listContainer);
+
+  // Fetch all channels from backend
+  fetch(`${API_URL}/channel`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return showErrorPopup(data.error);
+
+      listContainer.innerHTML = '';
+
+      data.channels.forEach(ch => {
+        const item = document.createElement('div');
+        item.className = 'channel-container';
+        item.textContent = `${ch.name} ${ch.private ? '(Private)' : '(Public)'}`;
+        item.style.cursor = 'pointer';
+        item.style.margin = '5px 0';
+        item.addEventListener('click', () => showChannel(ch.id));
+        listContainer.appendChild(item);
+      });
+    })
+    .catch(() => showErrorPopup('Failed to load channels.'));
+
+  // Add create channel form when button clicked
+  createBtn.addEventListener('click', showCreateChannelForm);
+
+  // Add sidebar to the page
+  const main = document.querySelector('main');
+  main.innerHTML = '';
+  main.appendChild(sidebar);
+}
+
