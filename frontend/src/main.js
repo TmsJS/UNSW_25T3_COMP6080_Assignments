@@ -382,6 +382,12 @@ function loadChannelList() {
 
 // ------------2.2.2 Create a new Channel ------------
 // Users should be able to create a new channel via some kind of form.
+// Users should be able to enter the 
+// 1.name [Input with id: create-channel-name], 
+// 2.an optional description [DOMElement with id: create-channel-description], 
+// Note: the description should be optional for the user but the backend requires a description.
+// 3.public/private channel type [Input with checkbox type and id: create-channel-is-private], 
+// 4.and a submit button [DOMElement with id create-channel-submit].
 function showCreateChannelForm() {
   const sidebar = document.getElementById('channel-list');
 
@@ -389,26 +395,26 @@ function showCreateChannelForm() {
   const existingForm = document.getElementById('create-channel-container');
   if (existingForm) existingForm.remove();
 
-  // Create form container
+  // 0.Create form container
   const form = document.createElement('div');
   form.id = 'create-channel-container';
   form.style.borderTop = '1px solid #ccc';
   form.style.marginTop = '10px';
   form.style.paddingTop = '10px';
 
-  // --- Channel Name ---
+  // 1. Channel Name 
   const nameInput = document.createElement('input');
   nameInput.id = 'create-channel-name';
   nameInput.placeholder = 'Channel Name';
   nameInput.style.display = 'block';
 
-  // --- Channel Description (optional) ---
+  // 2. Channel Description (optional) 
   const descInput = document.createElement('input');
   descInput.id = 'create-channel-description';
   descInput.placeholder = 'Description (optional)';
   descInput.style.display = 'block';
 
-  // --- Private Checkbox ---
+  // 3. Private Checkbox 
   const privateInput = document.createElement('input');
   privateInput.type = 'checkbox';
   privateInput.id = 'create-channel-is-private';
@@ -417,7 +423,7 @@ function showCreateChannelForm() {
   privateLabel.htmlFor = 'create-channel-is-private';
   privateLabel.style.marginLeft = '5px';
 
-  // --- Submit Button ---
+  // 4. Submit Button 
   const submitBtn = document.createElement('button');
   submitBtn.id = 'create-channel-submit';
   submitBtn.textContent = 'Create Channel';
@@ -463,28 +469,92 @@ function showCreateChannelForm() {
           loadChannelList(); // Refresh sidebar after creation
         }
       })
-      .catch(() => showErrorPopup('Network error while creating channel.'));
+      .catch((err) => {
+        showErrorPopup('Network error while creating channel: ' + err.message);
+      });
   });
 }
 
-
+// When viewing a single channel screen, certain information should be accessible/visible immediately.
+// This information [DOMElement with id: channel-details-container] includes 
+// 1.the name of the channel, 2.description, 3.public/private setting, 
+// 4.creation timestamp (as a time/date not as an ISO string, flexible to whatever you think is user-friendly), 
+// 5.and name of the creator of the channel.
 // -----------2.2.3 Viewing & Editing Channel Details-----------
 function showChannel(channelId) {
   const token = localStorage.getItem('token');
-  const main = document.querySelector('main');
+  const dashboard = document.getElementById('dashboard-container');
   const sidebar = document.getElementById('channel-list');
 
-  // Keep sidebar always visible
-  main.innerHTML = '';
-  if (sidebar) main.appendChild(sidebar);
-
+	// Clean dashboard（right side)
+ 	if (dashboard) {
+  	// Keep sidebar always visible
+    const sidebarNode = sidebar;
+    dashboard.innerHTML = '';
+    dashboard.appendChild(sidebarNode);
+  }
+ 
   // Fetch channel info
   fetch(`${API_URL}/channel/${channelId}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
     .then(res => res.json())
     .then(data => {
-      if (data.error) return showErrorPopup(data.error);
+    		// a.If the user is not a member of the channel, they do not need to see the channel details,
+    		// but should be given a way to join the channel.
+        if (data.error) {
+			    // If user is not a member of this channel
+			    if (data.error === 'Authorised user is not a member of this channel') {
+			      const dashboard = document.getElementById('dashboard-container');
+			      const sidebar = document.getElementById('channel-list');
+
+			      // Clear right side content but keep sidebar
+			      if (dashboard) {
+			        const sidebarNode = sidebar;
+			        dashboard.innerHTML = '';
+			        dashboard.appendChild(sidebarNode);
+			      }
+
+			      // Create join view
+			      const joinContainer = document.createElement('div');
+			      joinContainer.style.marginLeft = '260px';
+			      joinContainer.style.padding = '20px';
+			      joinContainer.style.border = '1px solid #ccc';
+			      joinContainer.style.borderRadius = '8px';
+			      joinContainer.style.width = '60%';
+
+			      const msg = document.createElement('p');
+			      msg.textContent = 'You are not a member of this channel.';
+
+			      const joinBtn = document.createElement('button');
+			      joinBtn.textContent = 'Join Channel';
+			      joinBtn.style.marginTop = '10px';
+			      joinBtn.addEventListener('click', () => {
+			        fetch(`${API_URL}/channel/${channelId}/join`, {
+			          method: 'POST',
+			          headers: { Authorization: `Bearer ${token}` },
+			        })
+			          .then(res => res.json())
+			          .then(result => {
+			            if (result.error) {
+			              showErrorPopup(result.error);
+			            } else {
+			              showErrorPopup('You joined this channel successfully.');
+			              showChannel(channelId); // reload details after joining
+			              loadChannelList(); // refresh sidebar
+			            }
+			          })
+			          .catch(() => showErrorPopup('Network error while joining channel.'));
+			      });
+
+			      joinContainer.append(msg, joinBtn);
+			      dashboard.append(joinContainer);
+			      return;
+			    }
+
+			    // Otherwise other errors
+			    return showErrorPopup(data.error);
+			  }
 
       const c = data;
       const container = document.createElement('div');
@@ -495,16 +565,18 @@ function showChannel(channelId) {
       container.style.borderRadius = '8px';
       container.style.width = '60%';
 
-      // ---- Channel name ----
+      // 1.Channel name 
       const nameLabel = document.createElement('label');
       nameLabel.textContent = 'Channel Name:';
       const nameInput = document.createElement('input');
       nameInput.value = c.name;
       nameInput.style.display = 'block';
       nameInput.style.marginBottom = '10px';
+
+
       nameInput.disabled = !c.joined; // editable only if user is in channel
 
-      // ---- Channel description ----
+      // 2. Channel description 
       const descLabel = document.createElement('label');
       descLabel.textContent = 'Description:';
       const descInput = document.createElement('textarea');
@@ -514,7 +586,7 @@ function showChannel(channelId) {
       descInput.rows = 3;
       descInput.disabled = !c.joined;
 
-      // ---- Channel info ----
+      // 3. public/private setting
       const info = document.createElement('p');
       info.textContent = `${c.private ? 'Private' : 'Public'} channel • Created by ${
         c.creator
@@ -584,7 +656,7 @@ function showChannel(channelId) {
           .catch(() => showErrorPopup('Network error while updating channel.'));
       });
 
-      // Append everything
+      // Append to dashboard
       container.append(
         nameLabel,
         nameInput,
@@ -594,7 +666,7 @@ function showChannel(channelId) {
         actionBtn,
         saveBtn
       );
-      main.append(container);
+      dashboard.append(container);
     })
     .catch(() => showErrorPopup('Failed to load channel details.'));
 }
