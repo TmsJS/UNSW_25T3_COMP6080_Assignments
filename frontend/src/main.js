@@ -670,7 +670,18 @@ function showChannel(channelId) {
         actionBtn,
         saveBtn
       );
-      dashboard.append(container);      
+      dashboard.append(container);
+
+			//2.3.7 Pinning messages
+			const pinnedSection = document.createElement('div');
+			pinnedSection.id = 'pinned-section';
+			pinnedSection.style.background = '#fff7cc';
+			pinnedSection.style.padding = '10px';
+			pinnedSection.style.borderBottom = '1px solid #ddd';
+			pinnedSection.innerHTML = '<strong>Pinned Messages:</strong>';
+			dashboard.appendChild(pinnedSection);
+
+			refreshPinnedMessages(channelId);
 
 			// Message section container
 			const messageSection = document.createElement('div');
@@ -681,7 +692,6 @@ function showChannel(channelId) {
 			// -------- 2.3.1 Viewing channel messages -----------
 			// Load existing messages
 			loadMessages(channelId, messageSection);
-
 
 			// -------- 2.3.3 Sending messages -----------
 			// Users can send new messages from the single channel screen via 
@@ -725,8 +735,6 @@ function showChannel(channelId) {
 
 			// Append message form to dashboard (below message section)
 			dashboard.appendChild(messageForm);
-
-
 
     })
     .catch(() => showErrorPopup('Failed to load channel details.'));
@@ -810,13 +818,30 @@ function renderMessage(msg, parent, channelId) {
   container.append(img, content);
   parent.appendChild(container);
 
+	// ---------- 2.3.6 Reacting to messages ----------
+	const reactionBar = addReactionBar(msg, channelId);
+	content.appendChild(reactionBar);
+
+
+	// ---- 2.3.7 Pinning messages  ----
+	const pinBtn = document.createElement('button');
+	pinBtn.className = 'message-pin-button';
+	pinBtn.textContent = msg.pinned ? 'Unpin' : 'Pin';
+	pinBtn.style.marginLeft = '10px';
+	pinBtn.style.background = msg.pinned ? '#ddd' : '#ffe08a';
+	pinBtn.style.border = 'none';
+  pinBtn.style.borderRadius = '4px';
+  pinBtn.style.cursor = 'pointer';
+
+	pinBtn.addEventListener('click', () => handlePinMessage(msg, channelId, pinBtn));
+	container.append(pinBtn);
+
 	//const currentUserId = parseInt(localStorage.getItem('userId')); // userId in 2.1.1 login 
 	if (String(msg.sender) === String(localStorage.getItem('userId'))) {
 
 	  // ---- 2.3.4 Deleting messages ----
 	  // Users can delete their own messages they see displayed from the single channel screen
 	  // via a delete button [DOMElement with class: message-delete-button].
-	  
 	  const deleteBtn = document.createElement('button');
 	  deleteBtn.className = 'message-delete-button';
 	  deleteBtn.textContent = 'Delete';
@@ -834,7 +859,6 @@ function renderMessage(msg, parent, channelId) {
 		// ---- 2.3.5 Editing messages ----
 	  // Users can edit their own messages they see displayed from the single channel screen 
 	  // via an edit button [DOMElement with class: message-edit-button].
-
     const editBtn = document.createElement('button');
     editBtn.className = 'message-edit-button';
     editBtn.textContent = 'Edit';
@@ -847,11 +871,6 @@ function renderMessage(msg, parent, channelId) {
       editMessage(msg, channelId);
     });
 	  container.appendChild(editBtn);
-
-
-		// ---------- 2.3.6 Reacting to messages ----------
-		const reactionBar = addReactionBar(msg, channelId);
-		content.appendChild(reactionBar);
 
 	}
 
@@ -991,14 +1010,13 @@ function addReactionBar(msg, channelId) {
   return reactionBar;
 }
 // -------- 2.3.6 Reacting to messages ---------------
-//  Reaction Click Logic 
+// Reaction Click Logic 
 // Users can react and unreact to messages.
 // This is reflected on the screen
 function handleReactionClick(button, emoji, msg, channelId) {
   const token = localStorage.getItem('token');
   const userId = parseInt(localStorage.getItem('userId'));
   const reacted = msg.reacts?.some(r => r.user === userId && r.react === emoji);
-
 
   const endpoint = reacted
     ? `${API_URL}/message/unreact/${channelId}/${msg.id}`
@@ -1029,5 +1047,74 @@ function handleReactionClick(button, emoji, msg, channelId) {
       loadMessages(channelId, messageSection);
     })
     .catch(() => showErrorPopup('Network error while reacting.'));
+}
+
+
+// ---- 2.3.7 Pinning Messages ----
+// Users can pin and unpin messages.
+// There should be a way for users to view all the channel's pinned messages at once. 
+// If the user is only on the first page of messages, but there is a pinned message on the third page, 
+// they should not have to navigate to the third page to see it.
+function handlePinMessage(msg, channelId, pinBtn) {
+  const token = localStorage.getItem('token');
+  const isPinned = msg.pinned === true;
+
+  const endpoint = isPinned
+    ? `${API_URL}/message/unpin/${channelId}/${msg.id}`
+    : `${API_URL}/message/pin/${channelId}/${msg.id}`;
+
+  fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return showErrorPopup(data.error);
+
+      msg.pinned = !isPinned;
+      pinBtn.textContent = msg.pinned ? 'Unpin' : 'Pin';
+      pinBtn.style.background = msg.pinned ? '#ddd' : '#ffe08a';
+
+      const pinnedSection = document.getElementById('pinned-section');
+      if (pinnedSection) {
+        pinnedSection.innerHTML = '<strong>Pinned Messages:</strong>';
+      }
+
+			refreshPinnedMessages(channelId);
+			setTimeout(() => refreshPinnedMessages(channelId), 300);
+    })
+    .catch(() => showErrorPopup('Network error while pinning message.'));
+}
+
+function refreshPinnedMessages(channelId) {
+  const token = localStorage.getItem('token');
+  const pinnedSection = document.getElementById('pinned-section');
+  if (!pinnedSection) return;
+
+	fetch(`${API_URL}/message/${channelId}?start=0`, {
+	  method: 'GET',
+	  headers: { Authorization: `Bearer ${token}` },
+	})
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return;
+
+      const pinnedMessages = data.messages.filter(msg => msg.pinned);
+      pinnedSection.innerHTML = '<strong>Pinned Messages:</strong><br>';
+      if (pinnedMessages.length === 0) {
+        pinnedSection.innerHTML += '<p>No pinned messages.</p>';
+        return;
+      }
+      pinnedMessages.forEach(msg => {
+        const pinDiv = document.createElement('div');
+        pinDiv.textContent = `${msg.sender}: ${msg.message}`;
+        pinDiv.style.padding = '4px 0';
+        pinnedSection.appendChild(pinDiv);
+      });
+    })
+    .catch(() => showErrorPopup('Network error while loading pinned messages.'));
 }
 
