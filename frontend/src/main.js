@@ -129,9 +129,7 @@ function showLoginPage() {
           //Go to Homepage
           //Once a user has registered or logged in, they should arrive on the home page.
           showDashboard();
-
-
-          loadChannelList();
+          
         }
       })
       //if network error happens
@@ -261,7 +259,7 @@ function showDashboard() {
   logoutBtn.textContent = 'Logout';
 
   // ----- Append elements ------
-  dashboard.appendChild(logoutBtn);
+  main.appendChild(logoutBtn);
   main.appendChild(dashboard);
 
   // ---- Handle logout ----
@@ -271,6 +269,9 @@ function showDashboard() {
     localStorage.removeItem('token'); // remove stored token
     showLoginPage(); // return to login page
   });
+
+  // Load channel list automatically
+  loadChannelList();
 }
 
 // Load Login Form 
@@ -283,23 +284,26 @@ showLoginPage();
 
 // ------------2.2.1 View Channel List------------
 function loadChannelList() {
-  const token = localStorage.getItem('token');
-  const main = document.querySelector('main');
-  main.innerHTML = '';
-
   // The application should present a list of all [public] channels created. 
   // This will be visible on every screen for a logged-in user.
   // The user should also be able to see a list of all private channels they have joined. 
   // This will be visible on every screen for a logged-in user.
   // The two types of channels should be distinguishable visually.
 
-  // 1.Create sidebar container
-  const sidebar = document.createElement('div');
-  sidebar.id = 'channel-list'; // [DOMElement with id: channel-list]
-  sidebar.style.width = '250px';
-  sidebar.style.float = 'left';
-  sidebar.style.borderRight = '1px solid #ccc';
-  sidebar.style.padding = '10px';
+  const token = localStorage.getItem('token');
+  const dashboard = document.getElementById('dashboard-container');
+	
+	let sidebar = document.getElementById('channel-list');
+	if (!sidebar) {
+	  sidebar = document.createElement('div');
+	  sidebar.id = 'channel-list';
+	  sidebar.style.width = '250px';
+	  sidebar.style.float = 'left';
+	  sidebar.style.borderRight = '1px solid #ccc';
+	  sidebar.style.padding = '10px';
+	  dashboard.appendChild(sidebar);
+	}
+	sidebar.innerHTML = ''; // Only clean sidebar, not the whole Homepage
 
   // 2.Sidebar title
   const title = document.createElement('h3');
@@ -309,6 +313,9 @@ function loadChannelList() {
   // 3.Container to hold channels
   const listContainer = document.createElement('div');
   sidebar.appendChild(listContainer);
+
+  // ---------Append sidebar into dashboard---------
+  dashboard.appendChild(sidebar);
 
   // --------- Fetch all channels ---------
   fetch(`${API_URL}/channel`, {
@@ -336,8 +343,7 @@ function loadChannelList() {
     })
     .catch(() => showErrorPopup('Failed to load channels.'));
 
-  main.appendChild(sidebar);
-
+  
   // Add "Create Channel" button
   const createBtn = document.createElement('button');
   createBtn.id = 'create-channel-button';
