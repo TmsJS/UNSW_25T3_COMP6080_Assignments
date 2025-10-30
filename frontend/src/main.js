@@ -658,6 +658,14 @@ function showChannel(channelId) {
 			    showErrorPopup('Network error while updating channel.');
 			  }
 			});
+			// Message section container
+			const messageSection = document.createElement('div');
+			messageSection.id = 'message-section';
+			messageSection.style.marginTop = '20px';
+			dashboard.appendChild(messageSection);
+
+			loadMessages(channelId, messageSection);
+
 
       // Append to dashboard
       container.append(
@@ -677,3 +685,57 @@ function showChannel(channelId) {
 // ================== 2.3. Milestone 3 - Channel messages (18%) ==================
 // 
 
+function renderMessage(msg, parent) {
+  const container = document.createElement('div');
+  container.className = 'message-container';
+  container.style.borderBottom = '1px solid #ddd';
+  container.style.padding = '8px 0';
+  container.style.display = 'flex';
+  container.style.alignItems = 'flex-start';
+  container.style.gap = '10px';
+
+  // --- Profile image ---
+  const img = document.createElement('img');
+  img.className = 'message-avatar';
+  img.style.width = '40px';
+  img.style.height = '40px';
+  img.style.borderRadius = '50%';
+  img.style.objectFit = 'cover';
+
+  if (msg.senderImg) {
+    img.src = msg.senderImg; // 有头像
+  } else {
+    img.src = 'default-avatar.png'; // 没头像就用默认图
+  }
+
+  // --- Content block ---
+  const content = document.createElement('div');
+  const name = document.createElement('strong');
+  name.textContent = msg.sender;
+
+  const time = document.createElement('span');
+  time.textContent = `  •  ${new Date(msg.sentAt).toLocaleString()}`;
+  time.style.color = '#777';
+  time.style.fontSize = '0.9em';
+
+  const text = document.createElement('p');
+  text.textContent = msg.message;
+  text.style.margin = '5px 0 0 0';
+
+  content.append(name, time, text);
+  container.append(img, content);
+  parent.appendChild(container);
+}
+
+function loadMessages(channelId, container) {
+  const token = localStorage.getItem('token');
+  fetch(`${API_URL}/message/${channelId}?start=0`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return showErrorPopup(data.error);
+      container.innerHTML = ''; // 清空旧内容
+      data.messages.reverse().forEach(msg => renderMessage(msg, container));
+    });
+}
