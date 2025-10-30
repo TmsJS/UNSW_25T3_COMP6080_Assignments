@@ -654,6 +654,7 @@ function showChannel(channelId) {
 			    showErrorPopup('Channel updated successfully.');
 			    await new Promise(resolve => setTimeout(resolve, 500));
 			    showChannel(channelId);
+			    loadChannelList();
 			  } catch {
 			    showErrorPopup('Network error while updating channel.');
 			  }
@@ -790,6 +791,16 @@ function renderMessage(msg, parent, channelId) {
   time.style.color = '#777';
   time.style.fontSize = '0.9em';
 
+	// ---- edited indication ----
+	if (msg.editedAt) {
+	  const edited = document.createElement('span');
+	  edited.textContent = ` (last edited ${new Date(msg.editedAt).toLocaleTimeString()})`;
+	  edited.style.color = '#999';
+	  edited.style.fontSize = '0.8em';
+	  time.appendChild(edited);
+	}
+
+
 	// 4.messages 
   const text = document.createElement('p');
   text.textContent = msg.message;
@@ -799,11 +810,13 @@ function renderMessage(msg, parent, channelId) {
   container.append(img, content);
   parent.appendChild(container);
 
-  // ---- 2.3.4 Deleting messages ----
-  // Users can delete their own messages they see displayed from the single channel screen
-  // via a delete button [DOMElement with class: message-delete-button].
-	const currentUserId = parseInt(localStorage.getItem('userId')); // userId in 2.1.1 login 
-	if (msg.sender === currentUserId) {
+	//const currentUserId = parseInt(localStorage.getItem('userId')); // userId in 2.1.1 login 
+	if (String(msg.sender) === String(localStorage.getItem('userId'))) {
+
+	  // ---- 2.3.4 Deleting messages ----
+	  // Users can delete their own messages they see displayed from the single channel screen
+	  // via a delete button [DOMElement with class: message-delete-button].
+	  
 	  const deleteBtn = document.createElement('button');
 	  deleteBtn.className = 'message-delete-button';
 	  deleteBtn.textContent = 'Delete';
@@ -812,12 +825,28 @@ function renderMessage(msg, parent, channelId) {
 	  deleteBtn.style.border = 'none';
 	  deleteBtn.style.borderRadius = '4px';
 	  deleteBtn.style.cursor = 'pointer';
-
+	  // Click delete button
 	  deleteBtn.addEventListener('click', () => {
 	   deleteMessage(msg.id, channelId, parent);
 	  });
-
 	  container.appendChild(deleteBtn);
+
+		// ---- 2.3.5 Editing messages ----
+	  // Users can edit their own messages they see displayed from the single channel screen 
+	  // via an edit button [DOMElement with class: message-edit-button].
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'message-edit-button';
+    editBtn.textContent = 'Edit';
+    editBtn.style.marginLeft = '5px';
+    editBtn.style.background = '#87CEFA';
+	  editBtn.style.border = 'none';
+	  editBtn.style.borderRadius = '4px';
+	  editBtn.style.cursor = 'pointer';
+    editBtn.addEventListener('click', () => {
+      editMessage(msg, channelId);
+    });
+	  container.appendChild(editBtn);
 	}
 
 }
@@ -882,4 +911,43 @@ function deleteMessage(messageId, channelId, messageSection) {
     .catch(() => showErrorPopup('Network error while deleting message.'));
 }
 
+// ---- 2.3.5 Editing messages ----
+// Once messages are edited, there should be an 1.indication that they have been edited, 
+// as well as the 2.timestamp (as a time/date not as an ISO string, flexible to whatever you think is user-friendly).
+// The frontend should 3.validate the message so that a user cannot edit a message to the same existing message.
+function editMessage(msg, channelId) {
+  const token = localStorage.getItem('token');
+  const newContent = prompt('Edit your message:', msg.message);
+
+  // ---3.Validation ---
+  if (newContent === null) return; // User canceled
+  if (newContent.trim() === '') {
+    showErrorPopup('Message cannot be empty.');
+    return;
+  }
+  if (newContent.trim() === msg.message.trim()) {
+    showErrorPopup('Message is unchanged.');
+    return;
+  }
+
+  // --- Send PUT request ---
+  fetch(`${API_URL}/message/${channelId}/${msg.id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ message: newContent.trim() }),
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return showErrorPopup(data.error);
+      //an indication that they have been edited
+      showErrorPopup('Message updated successfully.');
+      const messageSection = document.getElementById('message-section');
+			loadMessages(channelId, messageSection); // refresh message list
+      
+    })
+    .catch(() => showErrorPopup('Network error while editing message.'));
+}
 
