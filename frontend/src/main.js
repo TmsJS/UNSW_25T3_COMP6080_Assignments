@@ -129,6 +129,9 @@ function showLoginPage() {
           //Go to Homepage
           //Once a user has registered or logged in, they should arrive on the home page.
           showDashboard();
+
+
+          loadChannelList();
         }
       })
       //if network error happens
@@ -278,38 +281,36 @@ showLoginPage();
 // Milestone 2 focuses on creating channels, and viewing the basic channel screen layout 
 // for a single channel.
 
-// 2.2.1 View Channel List
+// ------------2.2.1 View Channel List------------
 function loadChannelList() {
   const token = localStorage.getItem('token');
+  const main = document.querySelector('main');
+  main.innerHTML = '';
 
   // The application should present a list of all [public] channels created. 
   // This will be visible on every screen for a logged-in user.
+  // The user should also be able to see a list of all private channels they have joined. 
+  // This will be visible on every screen for a logged-in user.
+  // The two types of channels should be distinguishable visually.
+
+  // 1.Create sidebar container
   const sidebar = document.createElement('div');
-  //[DOMElement with id: channel-list] 
-  sidebar.id = 'channel-list';
+  sidebar.id = 'channel-list'; // [DOMElement with id: channel-list]
+  sidebar.style.width = '250px';
+  sidebar.style.float = 'left';
   sidebar.style.borderRight = '1px solid #ccc';
   sidebar.style.padding = '10px';
-  sidebar.style.width = '250px';
-  sidebar.style.minHeight = '100vh';
-  sidebar.style.float = 'left';
 
+  // 2.Sidebar title
   const title = document.createElement('h3');
   title.textContent = 'Channels';
   sidebar.appendChild(title);
 
-  // Create "New Channel" button
-  const createBtn = document.createElement('button');
-  createBtn.id = 'create-channel-button';
-  createBtn.textContent = '+ Create Channel';
-  createBtn.style.display = 'block';
-  createBtn.style.marginBottom = '10px';
-  sidebar.appendChild(createBtn);
-
-  // Container for channels
+  // 3.Container to hold channels
   const listContainer = document.createElement('div');
   sidebar.appendChild(listContainer);
 
-  // Fetch all channels from backend
+  // --------- Fetch all channels ---------
   fetch(`${API_URL}/channel`, {
     headers: { Authorization: `Bearer ${token}` },
   })
@@ -317,26 +318,38 @@ function loadChannelList() {
     .then(data => {
       if (data.error) return showErrorPopup(data.error);
 
-      listContainer.innerHTML = '';
-
       data.channels.forEach(ch => {
         const item = document.createElement('div');
         item.className = 'channel-container';
-        item.textContent = `${ch.name} ${ch.private ? '(Private)' : '(Public)'}`;
+        item.textContent = ch.name;
+
+        // visually distinguish private/public
+        item.style.color = ch.private ? 'red' : 'green';
         item.style.cursor = 'pointer';
-        item.style.margin = '5px 0';
+        item.style.marginBottom = '5px';
+
+        // click to open channel detail screen
         item.addEventListener('click', () => showChannel(ch.id));
+
         listContainer.appendChild(item);
       });
     })
     .catch(() => showErrorPopup('Failed to load channels.'));
 
-  // Add create channel form when button clicked
+  main.appendChild(sidebar);
+
+  // Add "Create Channel" button
+  const createBtn = document.createElement('button');
+  createBtn.id = 'create-channel-button';
+  createBtn.textContent = '+ Create Channel';
+  createBtn.style.display = 'block';
+  createBtn.style.marginBottom = '10px';
   createBtn.addEventListener('click', showCreateChannelForm);
 
-  // Add sidebar to the page
-  const main = document.querySelector('main');
-  main.innerHTML = '';
-  main.appendChild(sidebar);
+  sidebar.appendChild(createBtn);
+
 }
+
+
+
 
