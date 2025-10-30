@@ -502,6 +502,70 @@ function showChannel(channelId) {
       saveBtn.style.backgroundColor = '#4CAF50';
       saveBtn.style.color = 'white';
 
+      // Add event for join/leave
+      actionBtn.addEventListener('click', () => {
+        const endpoint = c.joined
+          ? `${API_URL}/channel/${channelId}/leave`
+          : `${API_URL}/channel/${channelId}/join`;
 
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then(res => res.json())
+          .then(result => {
+            if (result.error) showErrorPopup(result.error);
+            else {
+              showErrorPopup(
+                c.joined ? 'You have left the channel.' : 'You have joined the channel.'
+              );
+              loadChannelList();
+            }
+          })
+          .catch(() => showErrorPopup('Network error while joining/leaving channel.'));
+      });
+
+      // Add event for editing channel details
+      saveBtn.addEventListener('click', () => {
+        const newName = nameInput.value.trim();
+        const newDesc = descInput.value.trim();
+
+        if (!newName) {
+          showErrorPopup('Channel name cannot be empty.');
+          return;
+        }
+
+        fetch(`${API_URL}/channel/${channelId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: newName,
+            description: newDesc,
+          }),
+        })
+          .then(res => res.json())
+          .then(resp => {
+            if (resp.error) showErrorPopup(resp.error);
+            else showErrorPopup('Channel updated successfully.');
+          })
+          .catch(() => showErrorPopup('Network error while updating channel.'));
+      });
+
+      // Append everything
+      container.append(
+        nameLabel,
+        nameInput,
+        descLabel,
+        descInput,
+        info,
+        actionBtn,
+        saveBtn
+      );
+      main.append(container);
+    })
+    .catch(() => showErrorPopup('Failed to load channel details.'));
 }
 
