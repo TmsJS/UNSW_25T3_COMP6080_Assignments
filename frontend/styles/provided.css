@@ -107,4 +107,37 @@ main {
   }
 }
 
+/* mobile phone  (width <= 480px) */
+@media (max-width: 480px) {
+  header.banner h1 {
+    font-size: 1.2rem;
+  }
 
+  #channel-list {
+    display: none; 
+  }
+
+  .toggle-channels {
+    display: block;
+    background-color: #4a90e2;
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  #message-section {
+    padding: 8px;
+    font-size: 0.9rem;
+  }
+
+  #message-input {
+    font-size: 0.9rem;
+  }
+
+  #send-button {
+    font-size: 0.9rem;
+  }
+}
