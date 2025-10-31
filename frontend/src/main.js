@@ -206,7 +206,16 @@ function showRegisterPage() {
 
   //---------When the Register button is pressed-----------
   button.addEventListener('click', () => {
-  	//if the two passwords don't match the user should receive an error popup.
+  	// Check if email, name, or password is empty
+		if (
+		  !email.value.trim() ||!name.value.trim() ||!password.value.trim() ||
+		  email.value.trim() === '' ||name.value.trim() === '' ||password.value.trim() === ''
+		) {
+		  showErrorPopup('Email, name, and password cannot be empty.');
+		  return;
+		}
+
+  	// if the two passwords don't match the user should receive an error popup.
     if (password.value !== confirm.value) {
       showErrorPopup('Passwords do not match');
       return;
@@ -823,6 +832,14 @@ function renderMessage(msg, parent, channelId) {
   const name = document.createElement('strong');
   name.textContent = msg.sender;
 
+	// [Milestone 2.4.2] When clicking the sender's name, show their profile
+	name.className = 'message-user-name';
+	name.style.cursor = 'pointer';
+	name.addEventListener('click', () => {
+	  // Pass the sender's ID to the profile display function
+	  showUserProfile(msg.sender);
+	});
+
   // 3.message timestamp
   const time = document.createElement('span');
   time.textContent = `  •  ${new Date(msg.sentAt).toLocaleString()}`;
@@ -1152,12 +1169,18 @@ function refreshPinnedMessages(channelId) {
 
 // ================== 2.4. Milestone 4 - Multi-user interactivity (10%) ================== 
 // Milestone 4 focuses on the interactions that come from having multiple users in the system.
-// 2.4.1 Inviting users to a channel
-// ===================== Function: showInviteModal =====================
-// This function creates and displays a modal (popup) that allows the user
-// to invite other users to a specific channel. It fetches the user list,
-// filters out existing channel members, and sends invitation requests.
 
+
+// ---------------- 2.4.1 Inviting users to a channel -----------------------
+// Users should be able to show a modal form [DOMElement with id: channel-invite-container] 
+// via an invite button [DOMElement with id: invite-user-button] to add other users to a channel from a modal.
+// Users are visually identified by their name [DOMElement with class: invite-member-name].
+// List should be showing users who doesn't joined the channel yet.
+// Users should be able to select multiple users to add at the same time via a checkbox 
+// [Input with checkbox type and class: invite-member-checkbox].
+// When selecting the user(s), they must be displayed in alphabetical order of their name.
+// There should be a button in the modal to submit the invitation 
+// [DOMElement with id: invite-submit-button].
 function showInviteModal(channelId) {
   const token = localStorage.getItem('token');
 
@@ -1325,4 +1348,71 @@ function showInviteModal(channelId) {
   //  Add buttons and render modal 
   modal.append(submit, close);
   document.body.appendChild(modal);
+}
+
+// -------- 2.4.2 View User Profile --------
+// When clicking on a user's name in a message, show their profile info.
+function showUserProfile(userId) {
+  const token = localStorage.getItem('token');
+
+  // Remove any existing profile container
+  const existing = document.getElementById('profile-container');
+  if (existing) existing.remove();
+
+  // Create profile container
+  const container = document.createElement('div');
+  container.id = 'profile-container';
+  container.style.position = 'fixed';
+  container.style.top = '50%';
+  container.style.left = '50%';
+  container.style.transform = 'translate(-50%, -50%)';
+  container.style.background = '#fff';
+  container.style.border = '1px solid #ccc';
+  container.style.borderRadius = '8px';
+  container.style.padding = '20px';
+  container.style.width = '300px';
+  container.style.zIndex = '9999';
+  container.style.boxShadow = '0 0 10px rgba(0,0,0,0.2)';
+
+  const title = document.createElement('h3');
+  title.textContent = 'User Profile';
+  container.appendChild(title);
+
+  // Fetch user info
+  fetch(`${API_URL}/user/${userId}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return showErrorPopup(data.error);
+
+      // Create profile elements
+      const img = document.createElement('img');
+      img.id = 'profile-image';
+      img.src = data.image || 'default-avatar.png'; // default fallback
+      img.style.width = '80px';
+      img.style.height = '80px';
+      img.style.borderRadius = '50%';
+      img.style.display = 'block';
+      img.style.margin = '10px auto';
+
+      const name = document.createElement('p');
+      name.id = 'profile-name';
+      name.textContent = `Name: ${data.name || 'No name provided'}`;
+
+      const email = document.createElement('p');
+      email.id = 'profile-email';
+      email.textContent = `Email: ${data.email || 'No email provided'}`;
+
+      const bio = document.createElement('p');
+      bio.id = 'profile-bio';
+      bio.textContent = `Bio: ${data.bio || 'No bio yet.'}`;
+
+      container.append(img, name, email, bio);
+    })
+    .catch(() => showErrorPopup('Failed to load user profile.'));
+
 }
