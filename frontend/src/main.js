@@ -1509,5 +1509,100 @@ function showOwnProfile() {
       email.style.display = 'block';
       email.style.marginBottom = '8px';
 
+      // Bio
+      const bio = document.createElement('textarea');
+      bio.id = 'profile-bio';
+      bio.value = data.bio || '';
+      bio.placeholder = 'Bio';
+      bio.style.display = 'block';
+      bio.style.marginBottom = '8px';
 
+      // Password (new password only)
+      const password = document.createElement('input');
+      password.id = 'profile-password';
+      password.type = 'password';
+      password.placeholder = 'New Password';
+      password.style.display = 'block';
+
+      // Toggle visibility
+      const toggle = document.createElement('button');
+      toggle.textContent = 'Show';
+      toggle.style.marginTop = '5px';
+      toggle.addEventListener('click', () => {
+        if (password.type === 'password') {
+          password.type = 'text';
+          toggle.textContent = 'Hide';
+        } else {
+          password.type = 'password';
+          toggle.textContent = 'Show';
+        }
+      });
+
+      // Save button
+      const save = document.createElement('button');
+      save.textContent = 'Save Changes';
+      save.style.display = 'block';
+      save.style.marginTop = '10px';
+      save.style.background = '#4CAF50';
+      save.style.color = 'white';
+      save.style.border = 'none';
+      save.style.padding = '6px 10px';
+      save.style.borderRadius = '4px';
+      save.style.cursor = 'pointer';
+
+      // Close button
+      const close = document.createElement('button');
+      close.textContent = 'Close';
+      save.style.display = 'block';
+      save.style.marginTop = '10px';
+      close.addEventListener('click', () => container.remove());
+
+      // Handle save
+      save.addEventListener('click', () => {
+        const formData = {
+          name: name.value.trim(),
+          email: email.value.trim(),
+          bio: bio.value.trim(),
+        };
+        if (password.value.trim()) formData.password = password.value.trim();
+
+        fetch(`${API_URL}/user`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(formData),
+        })
+          .then(res => res.json())
+          .then(resp => {
+            if (resp.error) return showErrorPopup(resp.error);
+            showErrorPopup('Profile updated successfully!');
+          })
+          .catch(() => showErrorPopup('Network error while updating profile.'));
+
+        // Upload image if selected
+        if (upload.files[0]) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            fetch(`${API_URL}/user`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ image: reader.result }),
+            })
+              .then(r => r.json())
+              .then(() => showErrorPopup('Profile photo updated!'));
+          };
+          reader.readAsDataURL(upload.files[0]);
+        }
+      });
+
+      container.append(name, email, bio, password, toggle, save, close);
+    })
+    .catch(() => showErrorPopup('Failed to load your profile.'));
+
+  document.body.appendChild(container);
 }
