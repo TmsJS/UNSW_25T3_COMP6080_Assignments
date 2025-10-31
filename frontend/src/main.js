@@ -536,24 +536,24 @@ function showChannel(channelId) {
 			const isMember = Array.isArray(c.members) && c.members.includes(currentUserId);
 
 			if (!isMember) {
+			  // if user is not a member
 			  const joinContainer = document.createElement('div');
 			  joinContainer.id = 'join-channel-container';
 			  joinContainer.style.padding = '20px';
 			  joinContainer.style.border = '1px solid #ccc';
 			  joinContainer.style.borderRadius = '8px';
 			  joinContainer.style.boxSizing = 'border-box';
+			  joinContainer.style.textAlign = 'center';
+			  joinContainer.style.background = '#f9f9f9';
 
-			  // Desktop layout
+			  
 			  if (window.innerWidth >= 600) {
 			    joinContainer.style.marginLeft = '280px';
 			    joinContainer.style.width = 'calc(100% - 300px)';
 			  } else {
-			  	//Mobile layout
 			    joinContainer.style.marginLeft = '0';
 			    joinContainer.style.width = '100%';
-			    joinContainer.style.display = 'block';
 			    joinContainer.style.marginTop = '20px';
-			    joinContainer.style.clear = 'both';
 			  }
 
 			  const msg = document.createElement('p');
@@ -567,11 +567,11 @@ function showChannel(channelId) {
 			      method: 'POST',
 			      headers: { Authorization: `Bearer ${token}` },
 			    })
-			      .then(res => res.json())
+			      .then(r => r.json())
 			      .then(result => {
 			        if (result.error) return showErrorPopup(result.error);
-			        showErrorPopup('You joined this channel successfully.');
-			        showChannel(channelId);
+			        showErrorPopup('You joined this channel.');
+			        showChannel(channelId); 
 			        loadChannelList();
 			      })
 			      .catch(() => showErrorPopup('Network error while joining channel.'));
@@ -580,6 +580,7 @@ function showChannel(channelId) {
 			  joinContainer.append(msg, joinBtn);
 			  dashboard.append(joinContainer);
 
+			  
 			  return;
 			}
 
@@ -893,11 +894,51 @@ function renderMessage(msg, parent, channelId) {
 
 
 	// 4.messages 
-  const text = document.createElement('p');
-  text.textContent = msg.message;
-  text.style.margin = '5px 0 0 0';
+	if (msg.image) {
+	  const br = document.createElement('br');
+	  content.appendChild(br);
 
-  content.append(name, time, text);
+	  const image = document.createElement('img');
+	  image.src = msg.image;
+	  image.className = 'message-image';
+	  image.style.maxWidth = '200px';
+	  image.style.maxHeight = '200px';
+	  image.style.marginTop = '10px';
+	  image.style.borderRadius = '8px';
+	  image.style.display = 'block';
+	  image.style.cursor = 'pointer';
+	  content.appendChild(image);
+
+	  image.addEventListener('click', () => {
+	    const modal = document.createElement('div');
+	    modal.style.position = 'fixed';
+	    modal.style.top = '0';
+	    modal.style.left = '0';
+	    modal.style.width = '100%';
+	    modal.style.height = '100%';
+	    modal.style.background = 'rgba(0,0,0,0.8)';
+	    modal.style.display = 'flex';
+	    modal.style.justifyContent = 'center';
+	    modal.style.alignItems = 'center';
+	    modal.style.zIndex = '9999';
+
+	    const imgLarge = document.createElement('img');
+	    imgLarge.src = msg.image;
+	    imgLarge.style.maxWidth = '90%';
+	    imgLarge.style.maxHeight = '90%';
+	    modal.appendChild(imgLarge);
+
+	    modal.addEventListener('click', () => modal.remove());
+	    document.body.appendChild(modal);
+	  });
+	} else {
+	  const text = document.createElement('p');
+	  text.textContent = msg.message;
+	  text.style.margin = '5px 0 0 0';
+	  content.appendChild(text);
+	}
+
+  content.append(name, time);
   container.append(img, content);
   parent.appendChild(container);
 
@@ -920,7 +961,8 @@ function renderMessage(msg, parent, channelId) {
 	container.append(pinBtn);
 
 	//const currentUserId = parseInt(localStorage.getItem('userId')); // userId in 2.1.1 login 
-	if (String(msg.sender) === String(localStorage.getItem('userId'))) {
+	const senderId = msg.senderId || msg.user || msg.sender_id || msg.sender;
+	if (String(senderId) === String(localStorage.getItem('userId'))) {
 
 	  // ---- 2.3.4 Deleting messages ----
 	  // Users can delete their own messages they see displayed from the single channel screen
@@ -1801,64 +1843,6 @@ function enableImagePreview() {
   });
 }
 
-// Modify renderMessage to support images (replace text display section)
-const originalRenderMessage = renderMessage;
-renderMessage = function (msg, parent, channelId) {
-  const container = document.createElement('div');
-  container.className = 'message-container';
-  container.style.borderBottom = '1px solid #ddd';
-  container.style.padding = '8px 0';
-  container.style.display = 'flex';
-  container.style.alignItems = 'flex-start';
-  container.style.gap = '10px';
-
-  // Avatar
-  const img = document.createElement('img');
-  img.className = 'message-avatar';
-  img.style.width = '40px';
-  img.style.height = '40px';
-  img.style.borderRadius = '50%';
-  img.style.objectFit = 'cover';
-  img.src = msg.senderImg || 'default-avatar.png';
-  container.appendChild(img);
-
-  // Content
-  const content = document.createElement('div');
-  const name = document.createElement('strong');
-  name.textContent = msg.sender;
-  const time = document.createElement('span');
-  time.textContent = `  •  ${new Date(msg.sentAt).toLocaleString()}`;
-  time.style.color = '#777';
-  time.style.fontSize = '0.9em';
-  content.append(name, time);
-
-  if (msg.image) {
-  	const br = document.createElement('br');  
-  	content.appendChild(br);
-
-    const image = document.createElement('img');
-    image.src = msg.image;
-    image.className = 'message-image';
-    image.style.maxWidth = '200px';
-    image.style.maxHeight = '200px';
-    image.style.marginTop = '10px';
-    image.style.borderRadius = '8px';
-    image.style.display = 'block';
-    image.style.cursor = 'pointer';
-    content.appendChild(image);
-  } else if (msg.message) {
-    const text = document.createElement('p');
-    text.textContent = msg.message;
-    text.style.margin = '5px 0 0 0';
-    content.appendChild(text);
-  }
-
-  container.appendChild(content);
-  parent.appendChild(container);
-
-  // After rendering all messages, re-enable image preview
-  setTimeout(enableImagePreview, 100);
-};
 
 // Modify showChannel() to call addImageUploadFeature()
 const originalShowChannel = showChannel;
@@ -1973,10 +1957,12 @@ function startMessagePolling(channelId, messageSection) {
 // Wrap showChannel to attach both features
 const originalShowChannelV6 = showChannel;
 showChannel = function (channelId) {
-  originalShowChannelV6(channelId);
+  originalShowChannel(channelId);  
+
   setTimeout(() => {
     const messageSection = document.getElementById('message-section');
-    if (messageSection) { 
+    if (messageSection) {
+      addImageUploadFeature(channelId, messageSection);
       enableInfiniteScroll(channelId, messageSection);
       startMessagePolling(channelId, messageSection);
     }
