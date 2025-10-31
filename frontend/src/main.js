@@ -1415,4 +1415,12 @@ function showUserProfile(userId) {
     })
     .catch(() => showErrorPopup('Failed to load user profile.'));
 
+  // Close button
+  const close = document.createElement('button');
+  close.textContent = 'Close';
+  close.style.marginTop = '10px';
+  close.addEventListener('click', () => container.remove());
+  container.appendChild(close);
+
+  document.body.appendChild(container);
 }
