@@ -1838,4 +1838,50 @@ showChannel = function (channelId) {
   }, 800);
 };
 
+// ================== 2.6. Milestone 6 - Challenge components (5%)  ==================
+// --------------- 2.6.1 - Infinite Scroll ---------------- 
+function enableInfiniteScroll(channelId, messageSection) {
+  let isLoading = false;
+  let loadedCount = 20; 
+
+  messageSection.addEventListener('scroll', () => {
+    if (messageSection.scrollTop < 50 && !isLoading) {
+      isLoading = true;
+
+      const loader = document.createElement('p');
+      loader.textContent = 'Loading more messages...';
+      loader.style.textAlign = 'center';
+      loader.style.color = '#555';
+      messageSection.prepend(loader);
+
+      const token = localStorage.getItem('token');
+      fetch(`${API_URL}/message/${channelId}?start=${loadedCount}&end=${loadedCount + 20}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then(res => res.json())
+        .then(data => {
+          loader.remove();
+          if (data.error) return showErrorPopup(data.error);
+          if (!data.messages || !data.messages.length) {
+            const endMsg = document.createElement('p');
+            endMsg.textContent = 'No more messages.';
+            endMsg.style.textAlign = 'center';
+            messageSection.prepend(endMsg);
+            return;
+          }
+
+          data.messages.reverse().forEach(msg => {
+            renderMessage(msg, messageSection, channelId);
+          });
+
+          loadedCount += data.messages.length;
+          isLoading = false;
+        })
+        .catch(() => {
+          loader.textContent = 'Load failed. Try again.';
+          isLoading = false;
+        });
+    }
+  });
+}
 
