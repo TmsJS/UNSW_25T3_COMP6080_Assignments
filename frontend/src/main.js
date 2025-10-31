@@ -1678,6 +1678,94 @@ function sendImageMessage(channelId, base64Image, messageSection) {
     .catch(() => showErrorPopup('Network error while sending image.'));
 }
 
-;
+// -------- 2.5.2 Viewing photos in channels --------
+function enableImagePreview() {
+  const images = document.querySelectorAll('.message-image');
+  if (!images.length) return;
+
+  const allImages = Array.from(images).map(img => img.src);
+  let currentIndex = 0;
+
+  // Create modal
+  const modal = document.createElement('div');
+  modal.id = 'image-preview-modal';
+  modal.style.position = 'fixed';
+  modal.style.top = '0';
+  modal.style.left = '0';
+  modal.style.width = '100%';
+  modal.style.height = '100%';
+  modal.style.background = 'rgba(0,0,0,0.8)';
+  modal.style.display = 'flex';
+  modal.style.justifyContent = 'center';
+  modal.style.alignItems = 'center';
+  modal.style.zIndex = '10000';
+
+  const img = document.createElement('img');
+  img.style.maxWidth = '90%';
+  img.style.maxHeight = '90%';
+  modal.appendChild(img);
+
+  const left = document.createElement('button');
+  left.textContent = '◀';
+  left.style.position = 'absolute';
+  left.style.left = '5%';
+  left.style.fontSize = '30px';
+  left.style.background = 'transparent';
+  left.style.color = '#fff';
+  left.style.border = 'none';
+  left.style.cursor = 'pointer';
+  modal.appendChild(left);
+
+  const right = document.createElement('button');
+  right.textContent = '▶';
+  right.style.position = 'absolute';
+  right.style.right = '5%';
+  right.style.fontSize = '30px';
+  right.style.background = 'transparent';
+  right.style.color = '#fff';
+  right.style.border = 'none';
+  right.style.cursor = 'pointer';
+  modal.appendChild(right);
+
+  const close = document.createElement('button');
+  close.textContent = '✖';
+  close.style.position = 'absolute';
+  close.style.top = '5%';
+  close.style.right = '5%';
+  close.style.fontSize = '25px';
+  close.style.background = 'transparent';
+  close.style.color = '#fff';
+  close.style.border = 'none';
+  close.style.cursor = 'pointer';
+  modal.appendChild(close);
+
+  function updateImage() {
+    img.src = allImages[currentIndex];
+  }
+
+  left.addEventListener('click', () => {
+    currentIndex = (currentIndex - 1 + allImages.length) % allImages.length;
+    updateImage();
+  });
+
+  right.addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % allImages.length;
+    updateImage();
+  });
+
+  close.addEventListener('click', () => modal.remove());
+
+  // Bind click event to all thumbnails
+  images.forEach((image, idx) => {
+    image.style.cursor = 'pointer';
+    image.addEventListener('click', () => {
+      currentIndex = idx;
+      updateImage();
+      document.body.appendChild(modal);
+    });
+  });
+}
+
+
 
 
