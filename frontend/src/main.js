@@ -1606,3 +1606,78 @@ function showOwnProfile() {
 
   document.body.appendChild(container);
 }
+
+
+// ================== 2.5. Milestone 5 - Photos in channels (7%) ==================
+
+// -------- 2.5.1 Sending photos in channels --------
+function addImageUploadFeature(channelId, messageSection) {
+  const messageForm = document.getElementById('message-form');
+  if (!messageForm) return;
+
+  // Create upload input
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.id = 'message-image-input';
+  fileInput.accept = 'image/*';
+  fileInput.style.display = 'none'; // hidden input
+
+  // Create upload button
+  const uploadBtn = document.createElement('button');
+  uploadBtn.id = 'message-image-button';
+  uploadBtn.textContent = 'Select Picture';
+  uploadBtn.title = 'Upload Image';
+  uploadBtn.style.padding = '10px 15px';
+  uploadBtn.style.borderRadius = '6px';
+  uploadBtn.style.cursor = 'pointer';
+
+  // Add to form (before send button)
+  const sendBtn = document.getElementById('message-send-button');
+  messageForm.insertBefore(uploadBtn, sendBtn);
+  messageForm.appendChild(fileInput);
+
+  // Click upload button triggers file input
+  uploadBtn.addEventListener('click', () => fileInput.click());
+
+  // When user selects an image
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      const base64 = reader.result;
+      sendImageMessage(channelId, base64, messageSection);
+      fileInput.value = ''; // reset input
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// Helper: Send image message
+function sendImageMessage(channelId, base64Image, messageSection) {
+  const token = localStorage.getItem('token');
+
+  fetch(`${API_URL}/message/${channelId}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ image: base64Image }),
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) {
+        showErrorPopup(data.error);
+      } else {
+        showErrorPopup('Image sent successfully!');
+        loadMessages(channelId, messageSection);
+      }
+    })
+    .catch(() => showErrorPopup('Network error while sending image.'));
+}
+
+;
+
+
