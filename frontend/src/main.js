@@ -536,13 +536,25 @@ function showChannel(channelId) {
 			const isMember = Array.isArray(c.members) && c.members.includes(currentUserId);
 
 			if (!isMember) {
-			  // user not in this channel
 			  const joinContainer = document.createElement('div');
-			  joinContainer.style.marginLeft = '260px';
+			  joinContainer.id = 'join-channel-container';
 			  joinContainer.style.padding = '20px';
 			  joinContainer.style.border = '1px solid #ccc';
 			  joinContainer.style.borderRadius = '8px';
-			  joinContainer.style.width = '60%';
+			  joinContainer.style.boxSizing = 'border-box';
+
+			  // Desktop layout
+			  if (window.innerWidth >= 600) {
+			    joinContainer.style.marginLeft = '280px';
+			    joinContainer.style.width = 'calc(100% - 300px)';
+			  } else {
+			  	//Mobile layout
+			    joinContainer.style.marginLeft = '0';
+			    joinContainer.style.width = '100%';
+			    joinContainer.style.display = 'block';
+			    joinContainer.style.marginTop = '20px';
+			    joinContainer.style.clear = 'both';
+			  }
 
 			  const msg = document.createElement('p');
 			  msg.textContent = 'You are not a member of this channel.';
@@ -557,30 +569,39 @@ function showChannel(channelId) {
 			    })
 			      .then(res => res.json())
 			      .then(result => {
-			        if (result.error) {
-			          showErrorPopup(result.error);
-			        } else {
-			          showErrorPopup('You joined this channel successfully.');
-			          showChannel(channelId); // reload details
-			          loadChannelList(); // refresh sidebar
-			        }
+			        if (result.error) return showErrorPopup(result.error);
+			        showErrorPopup('You joined this channel successfully.');
+			        showChannel(channelId);
+			        loadChannelList();
 			      })
 			      .catch(() => showErrorPopup('Network error while joining channel.'));
 			  });
 
 			  joinContainer.append(msg, joinBtn);
 			  dashboard.append(joinContainer);
+
 			  return;
 			}
 
-
       const container = document.createElement('div');
-      container.id = 'channel-details-container';
-      container.style.marginLeft = '260px';
-      container.style.padding = '20px';
-      container.style.border = '1px solid #ddd';
-      container.style.borderRadius = '8px';
-      container.style.width = '60%';
+			container.id = 'channel-details-container';
+			container.style.padding = '20px';
+			container.style.border = '1px solid #ddd';
+			container.style.borderRadius = '8px';
+			container.style.boxSizing = 'border-box';
+
+			// channel-details layout for desktop & tablet 
+			if (window.innerWidth >= 600) {
+			  container.style.marginLeft = '280px';
+			  container.style.width = 'calc(100% - 300px)'; 
+			} else {
+			  // channel-details layout for mobile phone
+			  container.style.marginLeft = '0';
+			  container.style.width = '95%';
+			  container.style.display = 'block';
+			  container.style.marginTop = '20px';
+			  container.style.clear = 'both';
+			}
 
 			// a.If the user is not a member of the channel, they do not need to see the channel details, 
       // but should be given a way to join the channel.
@@ -1217,6 +1238,17 @@ function showInviteModal(channelId) {
   modal.style.width = '300px';
   modal.style.zIndex = '9999';
 
+  // Responsive: move modal to bottom on small screens
+	if (window.innerWidth < 600) {
+	  modal.style.top = 'auto';
+	  modal.style.bottom = '10px';
+	  modal.style.left = '50%';
+	  modal.style.transform = 'translateX(-50%)';
+	  modal.style.width = '90%';
+	  modal.style.maxHeight = '70vh';
+	  modal.style.overflowY = 'auto';
+	}
+
   //  Modal title 
   const title = document.createElement('h3');
   title.textContent = 'Invite Users';
@@ -1838,7 +1870,7 @@ showChannel = function (channelId) {
       addImageUploadFeature(channelId, messageSection);
       clearInterval(checkInterval);
     }
-  }, 100);
+  }, 50);
 };
 
 // ================== 2.6. Milestone 6 - Challenge components (5%)  ==================
