@@ -1966,5 +1966,5 @@ showChannel = function (channelId) {
       enableInfiniteScroll(channelId, messageSection);
       startMessagePolling(channelId, messageSection);
     }
-  }, 800);
+  }, 50);
 };
