@@ -1885,3 +1885,65 @@ function enableInfiniteScroll(channelId, messageSection) {
   });
 }
 
+// --------------- 2.6.2 - Push Notifications --------------- 
+let lastMessageTime = null;
+
+function startMessagePolling(channelId, messageSection) {
+  setInterval(() => {
+    const token = localStorage.getItem('token');
+    const currentUserId = parseInt(localStorage.getItem('userId'));
+
+    fetch(`${API_URL}/message/${channelId}?start=0&end=1`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (!data.messages || !data.messages.length) return;
+        const latest = data.messages[0];
+
+        // won't pop when first time open it
+        if (!lastMessageTime) {
+          lastMessageTime = latest.sentAt;
+          return;
+        }
+
+        // only pop when other users sending a new message
+        if (
+          latest.sentAt !== lastMessageTime &&
+          latest.sender !== currentUserId
+        ) {
+          const note = document.createElement('div');
+          note.textContent = 'New message received!';
+          note.style.position = 'fixed';
+          note.style.bottom = '20px';
+          note.style.right = '20px';
+          note.style.background = '#ffe08a';
+          note.style.padding = '10px 15px';
+          note.style.borderRadius = '8px';
+          note.style.boxShadow = '0 0 5px rgba(0,0,0,0.2)';
+          note.style.zIndex = '9999';
+          document.body.appendChild(note);
+          setTimeout(() => note.remove(), 2500);
+
+          loadMessages(channelId, messageSection);
+        }
+
+        lastMessageTime = latest.sentAt;
+      })
+      .catch(() => {});
+  }, 5000);
+}
+
+
+// Wrap showChannel to attach both features
+const originalShowChannelV6 = showChannel;
+showChannel = function (channelId) {
+  originalShowChannelV6(channelId);
+  setTimeout(() => {
+    const messageSection = document.getElementById('message-section');
+    if (messageSection) { 
+      enableInfiniteScroll(channelId, messageSection);
+      startMessagePolling(channelId, messageSection);
+    }
+  }, 800);
+};
