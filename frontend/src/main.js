@@ -686,6 +686,22 @@ function showChannel(channelId) {
       );
       dashboard.append(container);
 
+      // 2.4.1 Inviting users to a channel
+      // ----- Invite Button -----
+			const inviteBtn = document.createElement('button');
+			inviteBtn.id = 'invite-user-button';
+			inviteBtn.textContent = 'Invite Users';
+			inviteBtn.style.marginTop = '10px';
+			inviteBtn.style.background = '#4CAF50';
+			inviteBtn.style.color = 'white';
+			inviteBtn.style.border = 'none';
+			inviteBtn.style.padding = '6px 10px';
+			inviteBtn.style.borderRadius = '4px';
+			inviteBtn.style.cursor = 'pointer';
+			inviteBtn.addEventListener('click', () => showInviteModal(channelId));
+
+			dashboard.appendChild(inviteBtn);
+
 			//2.3.7 Pinning messages
 			const pinnedSection = document.createElement('div');
 			pinnedSection.id = 'pinned-section';
@@ -1133,3 +1149,81 @@ function refreshPinnedMessages(channelId) {
     .catch(() => showErrorPopup('Network error while loading pinned messages.'));
 }
 
+
+// ================== 2.4. Milestone 4 - Multi-user interactivity (10%) ================== 
+// Milestone 4 focuses on the interactions that come from having multiple users in the system.
+// 2.4.1 Inviting users to a channel
+// ===================== Function: showInviteModal =====================
+// This function creates and displays a modal (popup) that allows the user
+// to invite other users to a specific channel. It fetches the user list,
+// filters out existing channel members, and sends invitation requests.
+
+function showInviteModal(channelId) {
+  const token = localStorage.getItem('token');
+
+  // Remove any existing invite modal before creating a new one
+  const existing = document.getElementById('channel-invite-container');
+  if (existing) existing.remove();
+
+  //  0.Create the modal container 
+  const modal = document.createElement('div');
+  modal.id = 'channel-invite-container';
+  modal.style.position = 'fixed';
+  modal.style.top = '50%';
+  modal.style.left = '50%';
+  modal.style.transform = 'translate(-50%, -50%)';
+  modal.style.background = '#fff';
+  modal.style.border = '1px solid #ccc';
+  modal.style.borderRadius = '8px';
+  modal.style.padding = '20px';
+  modal.style.width = '300px';
+  modal.style.zIndex = '9999';
+
+  //  Modal title 
+  const title = document.createElement('h3');
+  title.textContent = 'Invite Users';
+  modal.appendChild(title);
+
+  //  Container for user list 
+  const userList = document.createElement('div');
+  modal.appendChild(userList);
+
+  //  1: Fetch all users 
+  fetch(`${API_URL}/user`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then(res => {
+      //console.log('GET /user status:', res.status);
+      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      return res.json();
+    })
+    .then(allUsers => {
+      //console.log(' All users:', allUsers);
+
+      // 2: Fetch channel info to get current member IDs 
+      return fetch(`${API_URL}/channel/${channelId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then(r => {
+          //console.log('GET /channel status:', r.status);
+          if (!r.ok) throw new Error(`Channel fetch failed ${r.status}`);
+          return r.json();
+        })
+        .then(chData => {
+          //console.log(' Channel data:', chData);
+
+          // Convert users list to a clean array
+          const usersArray = Array.isArray(allUsers.users)
+            ? allUsers.users
+            : Object.entries(allUsers.users).map(([id, info]) => ({
+                id: parseInt(id),
+                name: info.name,
+                email: info.email
+              }));
+
+
+}
