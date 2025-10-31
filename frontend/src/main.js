@@ -1225,5 +1225,104 @@ function showInviteModal(channelId) {
                 email: info.email
               }));
 
+          //  Get member IDs (compatible with array/object format) 
+          const memberIds = Array.isArray(chData.members)
+            ? chData.members.map(m => {
+                if (typeof m === 'object' && m.id) return parseInt(m.id);
+                return parseInt(m);
+              })
+            : [];
+          //console.log(' Member IDs:', memberIds);
 
+          //  Filter users: exclude current user and existing members 
+          const currentUserId = parseInt(localStorage.getItem('userId'));
+          const notMembers = usersArray.filter(u => {
+            return (
+              u &&
+              u.id &&
+              u.id !== currentUserId &&
+              !memberIds.includes(u.id)
+            );
+          });
+
+          //  Sort alphabetically (NULL_NAME fallback) 
+          notMembers.sort((a, b) => {
+            const nameA = (a.name || 'NULL_NAME').toLowerCase();
+            const nameB = (b.name || 'NULL_NAME').toLowerCase();
+            return nameA.localeCompare(nameB);
+          });
+
+          //  If no available users 
+          if (notMembers.length === 0) {
+            userList.textContent = 'No users available to invite.';
+            return;
+          }
+
+          //  Render the list of users 
+          notMembers.forEach(u => {
+            if (!u || !u.id) return; // Skip invalid entries
+
+            const row = document.createElement('div');
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'invite-member-checkbox';
+            checkbox.value = u.id;
+
+            const label = document.createElement('label');
+            label.className = 'invite-member-name';
+            label.textContent =
+              (u.name && u.name.trim()) ? u.name.trim() :
+              (u.email && u.email.trim()) ? u.email.trim() :
+              `NULL_NAME_${u.id}`;
+            label.style.marginLeft = '8px';
+
+            row.append(checkbox, label);
+            userList.appendChild(row);
+          });
+        });
+    })
+    .catch(err => {
+      //console.error(' Failed to load user list:', err);
+      showErrorPopup('Failed to load user list.');
+    });
+
+  //  Submit button 
+  const submit = document.createElement('button');
+  submit.id = 'invite-submit-button';
+  submit.textContent = 'Send Invites';
+  submit.style.marginTop = '10px';
+  submit.addEventListener('click', () => {
+    // Collect all selected user IDs
+    const selected = [...document.querySelectorAll('.invite-member-checkbox:checked')]
+      .map(cb => cb.value);
+    if (selected.length === 0) return showErrorPopup('Select at least one user.');
+
+    // Send all invitations in parallel
+    Promise.all(
+      selected.map(uid =>
+        fetch(`${API_URL}/channel/${channelId}/invite`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ userId: parseInt(uid) }),
+        }).then(res => res.json())
+      )
+    ).then(() => {
+      showErrorPopup('Invitations sent successfully!');
+      modal.remove();
+      showChannel(channelId); // Refresh channel view after inviting
+    });
+  });
+
+  // Close button 
+  const close = document.createElement('button');
+  close.textContent = 'Close';
+  close.style.marginLeft = '10px';
+  close.addEventListener('click', () => modal.remove());
+
+  //  Add buttons and render modal 
+  modal.append(submit, close);
+  document.body.appendChild(modal);
 }
