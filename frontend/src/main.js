@@ -894,6 +894,8 @@ function renderMessage(msg, parent, channelId) {
 
 
 	// 4.messages 
+	content.append(name, time);
+
 	if (msg.image) {
 	  const br = document.createElement('br');
 	  content.appendChild(br);
@@ -938,9 +940,8 @@ function renderMessage(msg, parent, channelId) {
 	  content.appendChild(text);
 	}
 
-  content.append(name, time);
-  container.append(img, content);
-  parent.appendChild(container);
+	container.append(img, content);
+	parent.appendChild(container);
 
 	// ---------- 2.3.6 Reacting to messages ----------
 	const reactionBar = addReactionBar(msg, channelId);
