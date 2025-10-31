@@ -1766,6 +1766,76 @@ function enableImagePreview() {
   });
 }
 
+// Modify renderMessage to support images (replace text display section)
+const originalRenderMessage = renderMessage;
+renderMessage = function (msg, parent, channelId) {
+  const container = document.createElement('div');
+  container.className = 'message-container';
+  container.style.borderBottom = '1px solid #ddd';
+  container.style.padding = '8px 0';
+  container.style.display = 'flex';
+  container.style.alignItems = 'flex-start';
+  container.style.gap = '10px';
 
+  // Avatar
+  const img = document.createElement('img');
+  img.className = 'message-avatar';
+  img.style.width = '40px';
+  img.style.height = '40px';
+  img.style.borderRadius = '50%';
+  img.style.objectFit = 'cover';
+  img.src = msg.senderImg || 'default-avatar.png';
+  container.appendChild(img);
+
+  // Content
+  const content = document.createElement('div');
+  const name = document.createElement('strong');
+  name.textContent = msg.sender;
+  const time = document.createElement('span');
+  time.textContent = `  •  ${new Date(msg.sentAt).toLocaleString()}`;
+  time.style.color = '#777';
+  time.style.fontSize = '0.9em';
+  content.append(name, time);
+
+  if (msg.image) {
+  	const br = document.createElement('br');  
+  	content.appendChild(br);
+
+    const image = document.createElement('img');
+    image.src = msg.image;
+    image.className = 'message-image';
+    image.style.maxWidth = '200px';
+    image.style.maxHeight = '200px';
+    image.style.marginTop = '10px';
+    image.style.borderRadius = '8px';
+    image.style.display = 'block';
+    image.style.cursor = 'pointer';
+    content.appendChild(image);
+  } else if (msg.message) {
+    const text = document.createElement('p');
+    text.textContent = msg.message;
+    text.style.margin = '5px 0 0 0';
+    content.appendChild(text);
+  }
+
+  container.appendChild(content);
+  parent.appendChild(container);
+
+  // After rendering all messages, re-enable image preview
+  setTimeout(enableImagePreview, 100);
+};
+
+// Modify showChannel() to call addImageUploadFeature()
+const originalShowChannel = showChannel;
+showChannel = function (channelId) {
+  originalShowChannel(channelId);
+  // Wait until message section exists
+  setTimeout(() => {
+    const messageSection = document.getElementById('message-section');
+    if (messageSection) {
+      addImageUploadFeature(channelId, messageSection);
+    }
+  }, 800);
+};
 
 
