@@ -270,6 +270,21 @@ function showDashboard() {
 
   // ----- Append elements ------
   main.appendChild(logoutBtn);
+  
+ 	// 2.4.3 Viewing and editing user's own profile
+	//On all logged in screens, there must be a way for the user to view their own profile screen 
+	//[DOMElement with id: avatar-label or avatar-image, 
+	//depedning on how to display the current user in dashboard page].
+  const avatarLabel = document.createElement('span');
+  avatarLabel.id = 'avatar-label';
+  avatarLabel.textContent = 'My Profile';
+  avatarLabel.style.marginLeft = '15px';
+  avatarLabel.style.cursor = 'pointer';
+  avatarLabel.style.textDecoration = 'underline';
+  avatarLabel.style.color = 'blue';
+  avatarLabel.addEventListener('click', showOwnProfile);
+
+  main.appendChild(avatarLabel); 
   main.appendChild(dashboard);
 
   // ---- Handle logout ----
@@ -832,7 +847,7 @@ function renderMessage(msg, parent, channelId) {
   const name = document.createElement('strong');
   name.textContent = msg.sender;
 
-	// [Milestone 2.4.2] When clicking the sender's name, show their profile
+	// 2.4.2 When clicking the sender's name, show their profile
 	name.className = 'message-user-name';
 	name.style.cursor = 'pointer';
 	name.addEventListener('click', () => {
@@ -1423,4 +1438,76 @@ function showUserProfile(userId) {
   container.appendChild(close);
 
   document.body.appendChild(container);
+}
+
+function showOwnProfile() {
+  const token = localStorage.getItem('token');
+  const userId = parseInt(localStorage.getItem('userId'));
+  const existing = document.getElementById('own-profile-container');
+  if (existing) existing.remove();
+
+  // Profile container
+  const container = document.createElement('div');
+  container.id = 'own-profile-container';
+  container.style.position = 'fixed';
+  container.style.top = '50%';
+  container.style.left = '50%';
+  container.style.transform = 'translate(-50%, -50%)';
+  container.style.background = '#fff';
+  container.style.border = '1px solid #ccc';
+  container.style.borderRadius = '8px';
+  container.style.padding = '20px';
+  container.style.width = '350px';
+  container.style.zIndex = '9999';
+  container.style.boxShadow = '0 0 10px rgba(0,0,0,0.3)';
+
+  const title = document.createElement('h3');
+  title.textContent = 'My Profile';
+  container.appendChild(title);
+
+  // Fetch own user info
+  fetch(`${API_URL}/user/${userId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) return showErrorPopup(data.error);
+
+      // Avatar
+      const avatar = document.createElement('img');
+      avatar.id = 'profile-image';
+      avatar.src = data.image || 'default-avatar.png';
+      avatar.style.width = '100px';
+      avatar.style.height = '100px';
+      avatar.style.borderRadius = '50%';
+      avatar.style.display = 'block';
+      avatar.style.margin = '10px auto';
+      container.appendChild(avatar);
+
+      // Upload new photo
+      const upload = document.createElement('input');
+      upload.type = 'file';
+      upload.accept = 'image/*';
+      upload.id = 'profile-upload';
+      upload.style.display = 'block';
+      upload.style.margin = '10px auto';
+      container.appendChild(upload);
+
+      // Name
+      const name = document.createElement('input');
+      name.id = 'profile-name';
+      name.value = data.name || '';
+      name.placeholder = 'Name';
+      name.style.display = 'block';
+      name.style.marginBottom = '8px';
+
+      // Email
+      const email = document.createElement('input');
+      email.id = 'profile-email';
+      email.value = data.email || '';
+      email.placeholder = 'Email';
+      email.style.display = 'block';
+      email.style.marginBottom = '8px';
+
+
 }
