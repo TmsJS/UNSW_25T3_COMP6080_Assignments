@@ -1615,6 +1615,9 @@ function addImageUploadFeature(channelId, messageSection) {
   const messageForm = document.getElementById('message-form');
   if (!messageForm) return;
 
+  // No repetitive adding
+  if (document.getElementById('message-image-button')) return;
+
   // Create upload input
   const fileInput = document.createElement('input');
   fileInput.type = 'file';
@@ -1829,13 +1832,13 @@ renderMessage = function (msg, parent, channelId) {
 const originalShowChannel = showChannel;
 showChannel = function (channelId) {
   originalShowChannel(channelId);
-  // Wait until message section exists
-  setTimeout(() => {
+  let checkInterval = setInterval(() => {
     const messageSection = document.getElementById('message-section');
     if (messageSection) {
       addImageUploadFeature(channelId, messageSection);
+      clearInterval(checkInterval);
     }
-  }, 800);
+  }, 100);
 };
 
 // ================== 2.6. Milestone 6 - Challenge components (5%)  ==================
@@ -1886,10 +1889,16 @@ function enableInfiniteScroll(channelId, messageSection) {
 }
 
 // --------------- 2.6.2 - Push Notifications --------------- 
-let lastMessageTime = null;
+let pollingTimer = null;  
 
 function startMessagePolling(channelId, messageSection) {
-  setInterval(() => {
+  
+  if (pollingTimer) {
+    clearInterval(pollingTimer);
+    pollingTimer = null;
+  }
+
+  pollingTimer = setInterval(() => {
     const token = localStorage.getItem('token');
     const currentUserId = parseInt(localStorage.getItem('userId'));
 
@@ -1901,17 +1910,12 @@ function startMessagePolling(channelId, messageSection) {
         if (!data.messages || !data.messages.length) return;
         const latest = data.messages[0];
 
-        // won't pop when first time open it
         if (!lastMessageTime) {
           lastMessageTime = latest.sentAt;
           return;
         }
 
-        // only pop when other users sending a new message
-        if (
-          latest.sentAt !== lastMessageTime &&
-          latest.sender !== currentUserId
-        ) {
+        if (latest.sentAt !== lastMessageTime && latest.sender !== currentUserId) {
           const note = document.createElement('div');
           note.textContent = 'New message received!';
           note.style.position = 'fixed';
@@ -1933,7 +1937,6 @@ function startMessagePolling(channelId, messageSection) {
       .catch(() => {});
   }, 5000);
 }
-
 
 // Wrap showChannel to attach both features
 const originalShowChannelV6 = showChannel;
