@@ -1,0 +1,55 @@
+/*
+The navigation bar(in the following context, sometimes it is referred as navbar) 
+should exist in a 100% width and 100px height box that (0.5):
+Is in a fixed position at the bottom of the body at all times (1)
+Has a background color of #333 and font color of #fff (1)
+Has horizontal padding of 10% (1)
+*/
+
+.header {
+  height: 40px;
+  width: 100%;
+  position: fixed;
+  background: #333;
+
+  padding: 10%;
+
+  bottom: 0; /*与浏览器顶部对齐*/
+  left: 0;/*与浏览器左侧对齐*/
+
+  display: flex; /*让 header 的内容（logo + 导航栏）按“横向排列”*/
+  align-items: center; /*让 header 里面所有内容垂直方向居中（高度 80px 中间位置）*/
+  justify-content: space-between;
+  /*左边放一个元素（logo）｜ 中间自动拉开距离 ｜右边放一个元素（导航栏）*/
+}
+
+
+.logo {
+  width: 20px;
+  height: 20px;
+  margin: 15px;
+}
+
+.nav, .nav-small {
+  margin-right: 20px;
+}
+
+/*for margin space between words*/
+.nav a {
+  margin-left: 20px;
+  text-decoration: none;
+  color: black;
+}
+
+/* 小屏幕 <= 800px 时切换导航样式 */
+@media (max-width: 800px) {
+  .nav {
+    display: none;
+  }
+}
+
+@media (min-width: 801px) {
+  .nav-small {
+    display: none;
+  }
+}
