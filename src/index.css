@@ -1,0 +1,9 @@
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+/* 必须保留：考试要求 margin = 0 */
+body {
+  margin: 0;
+  padding: 0;
+}
