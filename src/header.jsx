@@ -1,26 +1,33 @@
-import "./Header.css";
+import "./header.css";
 
-export default function Header() {
+export default function Navbar() {
   return (
-    <header className="header">
-      {/*put your picture in public folder
-      logo Is in the top left corner of the header bar. (0.5)*/}
-      <img src="/logo.png" className="logo" alt="logo" />
+    <nav className="navbar">
 
-      <nav className="nav">
-        <a href="/">Dashboard</a>
-        <a href="/guessnum">Guess The Number</a>
-        {/*change url -> http://localhost:5173/blanko*/}
-        <a href="/tictactoe">Tic Tac Toe</a>
-        <a href="/sealbox">Seal The Box</a>
-      </nav>
+      {/* 5 equal boxes */}
+      <div className="nav-box">
+        <img src="/logo.png" className="logo" alt="logo" />
+      </div>
 
-      <nav className="nav-small">
-        <a href="/">Dash</a>
-        <a href="/guessnum">Guess</a>
-        <a href="/tictactoe">Tic</a>
-        <a href="/sealbox">Seal</a>
-      </nav>
-    </header>
+      <a className="nav-box" href="/dashboard">
+        <span className="full-text">Dashboard</span>
+        <span className="short-text">Dash</span>
+      </a>
+
+      <a className="nav-box" href="/game/guessthenumber">
+        <span className="full-text">Guess The Number</span>
+        <span className="short-text">Guess</span>
+      </a>
+
+      <a className="nav-box" href="/game/tictactoe">
+        <span className="full-text">Tic Tac Toe</span>
+        <span className="short-text">Tic</span>
+      </a>
+
+      <a className="nav-box" href="/game/sealthebox">
+        <span className="full-text">Seal The Box</span>
+        <span className="short-text">Seal</span>
+      </a>
+    </nav>
   );
 }
