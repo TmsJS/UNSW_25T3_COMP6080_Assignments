@@ -10,10 +10,8 @@ import Dashboard from "./pages/Dashboard.jsx";
 export default function App() {
   const path = window.location.pathname;
 
-  // 用来保存要渲染哪一个页面组件
   let PageComponent = null;
 
-  // 根据 URL 地址判断应该显示哪个页面
   // http://localhost:5173/blanko → import Blanko from "./pages/Blanko.jsx";
   if (path === "/") PageComponent = <Dashboard />;         // 主页 Dashboard
   else if (path === "/guessnum") PageComponent = <GuessNum />; // Game 1 

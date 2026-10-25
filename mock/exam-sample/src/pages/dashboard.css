@@ -1,0 +1,28 @@
+.dashboard-container {
+  min-height: calc(100vh - 130px); 
+  /* 或者直接 padding-top/padding-bottom 也行 */
+  
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dashboard-box {
+  text-align: center;
+}
+
+/*The first line 's colour red and font size 2em*/
+.line1 {
+  color: red;
+  font-size: 2em;
+  margin-bottom: 20px;
+}
+
+.line2 {
+  font-size: 1.5em;
+}
+
+.reset-btn {
+  margin-left: 10px;
+  padding: 3px 8px;
+}

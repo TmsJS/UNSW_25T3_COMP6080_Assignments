@@ -24,6 +24,7 @@ export default function Header() {
       <nav className="nav">
         <a href="/">Home</a>
         <a href="/blanko">Blanko</a>
+        {/*change url -> http://localhost:5173/blanko*/}
         <a href="/slido">Slido</a>
         <a href="/tetro">Tetro</a>
       </nav>

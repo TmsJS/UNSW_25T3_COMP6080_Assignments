@@ -1,0 +1,21 @@
+/*All screens shall have a footer bar that:
+
+Has a height of 50px. (0.5)
+Has a width that spans the full width of the viewport. (0.5)
+Has a background colour of #999999
+Is not fixed to the bottom of the viewport - 
+but is instead fixed to the bottom of the document/page 
+(i.e. if a page is twice the height of the viewport, 
+the footer will only be visible when you scroll to the bottom). (0.5)
+*/
+
+.footer {
+  height: 50px;
+  width: 100%;
+  background: #999999;
+  /*don't add position*/
+  text-align: center;
+  padding-top: 15px;
+  color: white;
+  margin-top: 20px;
+}

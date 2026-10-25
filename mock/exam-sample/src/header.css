@@ -5,6 +5,7 @@ All screens shall have a header bar that is:
 2. Has a width that spans the full width of the viewport. (0.5)
 3. Has property position: fixed such that no matter where the user scrolls the header is visible. (0.5)
 4. Has a background colour of #eeeeee. (0.5)
+
 */
 .header {
   height: 80px;
@@ -43,10 +44,12 @@ For viewport widths less than or equal to 800px, has text H | B | S | T. (0.5)
 Has the text aligned on the right hand side of the header bar. (0.5)
 Has the Home or H text linking to the page /; has the Blanko or B text linking to the page /blanko; has the Slido or S text linking to the page /slido; and has the Tetro or T text linking to the page /tetro. (1.5)
 */
+
 .nav, .nav-small {
   margin-right: 20px;
 }
 
+/*for margin space between words*/
 .nav a {
   margin-left: 20px;
   text-decoration: none;
