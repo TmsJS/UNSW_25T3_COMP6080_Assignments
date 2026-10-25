@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="index.css" />
+    <title>Funform</title>
+  </head>
+  <body>
+    <div class="formContainer">
+      <h1>FunForm</h1>
+      <form>
+        <div class="nameContainer">
+          <div class="inputContainer">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" name="firstName" />
+          </div>
+          <div class="inputContainer">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" name="lastName" />
+          </div>
+        </div>
+
+        <div class="inputContainer">
+          <label for="unswEmail">UNSW Email</label>
+          <input type="text" id="unswEmail" name="unswEmail" />
+        </div>
+        <div class="inputContainer">
+          <label for="dateEnrolled">Date Enrolled</label>
+          <input type="text" id="dateEnrolled" name="dateEnrolled" />
+        </div>
+        <div class="inputContainer">
+          <label for="major">Major</label>
+          <select id="major" name="major">
+            <option value="Artificial Intelligence">
+              Artificial Intelligence
+            </option>
+            <option value="Computer Networks">Computer Networks</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Database Systems">Database Systems</option>
+            <option value="Security Engineering">Security Engineering</option>
+          </select>
+        </div>
+        <div class="favHobbiesContainer">
+          <label>Favourite Hobbies</label>
+          <div class="checklistContainer">
+            <label>
+              <input type="checkbox" id="selectAll" name="selectAll" />
+              Select All
+            </label>
+            <ul>
+              <li>
+                <label>
+                  <input type="checkbox" id="bouldering" name="Bouldering" />
+                  Bouldering
+                </label>
+              </li>
+              <li>
+                <label>
+                  <input type="checkbox" id="coding" name="Coding" />
+                  Coding
+                </label>
+              </li>
+              <li>
+                <label>
+                  <input type="checkbox" id="gaming" name="Gaming" />
+                  Gaming
+                </label>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <button type="button" id="resetButton">Reset</button>
+        <textarea id="outputText"></textarea>
+      </form>
+    </div>
+    <script src="./script.js"></script>
+  </body>
+</html>
