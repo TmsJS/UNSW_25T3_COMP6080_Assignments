@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 3 - Responsive  Page</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top section with dark blue background -->
+  <section class="header">
+
+    <!-- header-content -->
+    <div class="header-content">
+      <h1>All of The News.<br>ALL YOURS.</h1>
+      <p>Get more of what you're into with a subscription.</p>
+    </div>
+
+
+    <!-- 3 pricing-cards -->
+    <div class="pricing-cards">
+      <!-- Card 1 -->
+      <div class="card">
+        <div class="card-header">ACCESS ALL AREAS</div>
+        <h2>Premium<br>Digital</h2>
+        <p class="price">
+        <span class="currency">$</span>
+        <span class="amount">8.70</span>
+        <span class="period">per<br>week</span>
+        </p>
+        <ul>
+          <li><img src="assets/check-icon.svg" alt="">Good Food, including the app and digital Good Food Guide</li>
+          <li><img src="assets/check-icon.svg" alt="">Daily Crosswords, Sudoku & Target Time</li>
+          <li><img src="assets/check-icon.svg" alt="">Today’s Paper, your digital version of The Age</li>
+          <li><img src="assets/check-icon.svg" alt="">Plus every <strong>Starter Digital</strong> benefit</li>
+        </ul>
+        <button class="subscribe-btn">SUBSCRIBE NOW</button>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card highlighted">
+        <div class="card-header">DIGITAL ACCESS</div>
+        <h2>Starter<br>Digital</h2>
+        <p class="price">
+        <span class="currency">$</span>
+        <span class="amount">6</span>
+        <span class="period">per<br>week</span>
+        </p>
+        <ul>
+          <li><img src="assets/check-icon.svg" alt="">Access to thenews.com.au and the app</li>
+          <li><img src="assets/check-icon.svg" alt="">Subscriber-only offers and experiences</li>
+          <li><img src="assets/check-icon.svg" alt="">Exclusive newsletters, curated for you</li>
+          <li><img src="assets/check-icon.svg" alt="">Contribute and share in the comments</li>
+        </ul>
+        <button class="subscribe-btn">SUBSCRIBE NOW</button>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <div class="card-header">YOUR WEEKEND PAPERS</div>
+        <h2>Essential<br>Weekend</h2>
+        <p class="price">
+        <span class="currency">$</span>
+        <span class="amount">11.85</span>
+        <span class="period">per<br>week</span>
+        </p>
+        <ul>
+          <li><img src="assets/check-icon.svg" alt="">Saturday and Sunday paper delivery</li>
+          <li><img src="assets/check-icon.svg" alt="">Good Weekend, Traveller and Spectrum on Saturday</li>
+          <li><img src="assets/check-icon.svg" alt="">Sunday Life on Sunday</li>
+          <li><img src="assets/check-icon.svg" alt="">Plus every <strong>Premium Digital</strong> benefit</li>
+        </ul>
+        <button class="subscribe-btn">SUBSCRIBE NOW</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= TOGGLE (Weekly / Annual) ================= -->
+  <div class="toggle-container">
+    <span class="label-text active">WEEKLY PRICING</span>
+    <label class="switch">
+      <input type="checkbox" id="pricingToggle">
+      <span class="slider round"></span>
+    </label>
+    <span class="label-text">ANNUAL PRICING</span>
+  </div>
+
+  <!-- More paper delivery options -->
+  <div class="more-options">
+    <a href="#">More paper delivery options ›</a>
+  </div>
+
+  <!-- ================= BENEFITS SECTION ================= -->
+  <section class="benefits">
+    <!-- Left column -->
+    <div class="benefits-left">
+      <h2 class="desktop-title">Benefits<br>for all<br>subscribers</h2>
+      <h2 class="mobile-title">Benefits for all<br>subscribers</h2>
+      <div class="underline"></div>
+    </div>
+
+    <!-- Right column -->
+    <div class="benefits-right">
+      <div class="benefit-item">
+        <img src="assets/device-icon.svg" alt="device icon">
+        <div>
+          <h3>All the news</h3>
+          <p>From the day’s breaking stories to gripping investigations, our award-winning reporting keeps you informed</p>
+        </div>
+      </div>
+
+      <div class="benefit-item">
+        <img src="assets/food-icon.svg" alt="food icon">
+        <div>
+          <h3>All the flavour</h3>
+          <p>From go-to recipes to the best local bites, Good Food is your guide to fresh culinary trends, with added benefits for Premium Digital subscribers.</p>
+        </div>
+      </div>
+
+      <div class="benefit-item">
+        <img src="assets/sport-icon.svg" alt="sport icon">
+        <div>
+          <h3>All the sport</h3>
+          <p>From expert commentary to unforgettable moments in sport, we offer a front row seat to your favourite games</p>
+        </div>
+      </div>
+
+      <div class="benefit-item">
+        <img src="assets/plane-icon.svg" alt="plane icon">
+        <div>
+          <h3>All the discoveries</h3>
+          <p>From hidden travel gems to inspiring destination guides, Traveller is your all-access pass to exploring new places</p>
+        </div>
+      </div>
+
+      <div class="benefit-item">
+        <img src="assets/puzzle-icon.svg" alt="puzzle icon">
+        <div>
+          <h3>All the puzzles</h3>
+          <p>From cryptic crosswords to brain-tickling quizzes – a Premium Digital subscription offers the perfect escape</p>
+        </div>
+      </div>
+
+      <div class="benefit-item">
+        <img src="assets/article-icon.svg" alt="article icon">
+        <div>
+          <h3>All the impact</h3>
+          <p>From agenda-setting exposés to in-depth daily coverage, our subscribers help secure the future of quality, independent journalism</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

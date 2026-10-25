@@ -1,0 +1,377 @@
+body {
+    font-family: Arial;
+    width: 1490px;
+    height: 1250px;
+    margin: 0 auto;
+    background: white;
+    padding: 0px;
+}
+
+    /*  1.topbar  */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 100px;
+    font-size: 14px;
+}
+.topbar a {
+    margin-left: 15px;
+    text-decoration: none;
+    color: black;
+}
+
+.chevron-down {
+  transform: rotate(-90deg); 
+  width: 20px;   
+  height: 20px;
+  margin-left: -5px;
+  margin-bottom: -5px;
+
+}
+
+.download-icon {
+  width: 16px;   
+  height: 16px;
+}
+
+.topbar a.app-btn {
+    display: inline-flex;             
+    align-items: center;              
+    gap: 3px;                         
+    color: #1DA1F2;                    
+    border: 1px solid #ccc ;         
+    border-radius: 20px;              
+    padding: 5px 12px;                 
+}
+
+.app-btn:hover {
+    background-color: #f0f8ff;
+}
+
+
+    /* 2.Banner Picture*/
+.banner {
+    background: url("assets/header.png") no-repeat center center/cover;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    /* 3.tabs */
+.tabs {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  border-bottom: 1px solid #ddd;   
+  margin: 50px auto 20px auto;
+  max-width: 1300px;   
+}
+
+.tabs a {
+  position: relative;
+  text-decoration: none;
+  color: #333;
+  font-size: 16px;
+  padding: 10px 0;
+}
+
+.tabs a:hover,
+.tabs a.active {
+  color: #4b8b3b;   
+}
+
+.tabs a::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;           
+  left: 0;
+  width: 0;
+  height: 3px;            
+  background-color: #4b8b3b;
+  transition: width 0.3s ease;
+}
+
+.tabs a:hover::after,
+.tabs a.active::after {
+  width: 100%;            
+}
+
+    /* 4.five buttons */
+.size-icon {
+  width: 22px;   
+  height: 22px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin: 30px auto;
+  max-width: 1300px;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 15px;
+  font-size: 14px;
+  flex: 1;
+  background: white;
+  cursor: pointer;
+}
+
+.search-item.wide {
+  flex: 2.3; 
+}
+
+.search-item small {
+  display: block;
+  font-size: 12px;
+  color: #555;
+}
+
+.search-item span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.search-btn {
+  background-color: #0071c2; 
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 0 30px;
+  font-size: 14px;
+  flex: 1;  
+  cursor: pointer;
+}
+
+    /*Intro information*/
+.intro {
+    max-width: 1270px;
+    margin: 80px auto;
+    padding: 0 20px; 
+}
+
+.intro h2 {
+  font-size: 28px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.intro p {
+  font-size: 15px;
+  color: #555;       
+  line-height: 1.6;
+}
+
+    /*  6. hotel deals */
+/* whole  "hotel deals" layout*/
+.hotel-deals {
+  max-width: 1290px;
+  margin: 40px auto;
+  padding: 20 20px;
+  font-family: Arial, sans-serif;
+}
+
+/*Top words*/
+.hotel-deals h2 {
+  font-size: 26px;
+  margin-bottom: 5px;
+}
+
+.hotel-deals .date-range {
+  color: #555;
+  margin-bottom: 20px;
+}
+
+/*hotel card*/
+.hotel-list {
+  display: flex;
+  gap: 20px;         
+  flex-wrap: wrap;   
+}
+
+.hotel-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  flex: 0 0 290px;
+  padding-bottom: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; 
+}
+
+/* image-wrapper */
+.image-wrapper {
+  position: relative;   
+  display: inline-block;
+  width: 100%;          
+  border-radius: 12px;  
+  overflow: hidden;    
+}
+
+/* hotel image */
+.image-wrapper img {
+  width: 100%;
+  display: block; 
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+/* arrow */
+.arrow {
+  position: absolute;        
+  top: 50%;                  /* vertical center */
+  transform: translateY(-50%);
+  background-color: rgba(0,0,0,0.5); 
+  border: none;
+  border-radius: 50%;        /* round shape */
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* All left arrows */
+.arrow.left {
+  left: 10px;  
+}
+
+/* All right arrows */
+.arrow.right {
+  right: 10px; 
+}
+
+/* Arrow svg icons */
+.arrow img {
+  width: 25px;
+  height: 25px;
+  margin: auto;  
+  filter: invert(1); /* Turn white from black */
+}
+
+/*Green rating pitcure*/
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.rating .score {
+  background: #4caf50;
+  color: white;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.rating .label {
+}
+
+/*Hotel name*/
+.name {
+  font-size: 18px;       
+  margin: 5px 0 8px 0;   
+}
+/*Hotel location*/
+.location {
+  font-size: 14px;       
+  margin: 0;             
+}
+
+.hotel-card .card-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: 220px; 
+
+}
+
+/*Price & Advertise info*/
+.price {
+  margin-top: 30px;
+  margin-bottom: 10px;
+}
+
+.price .current {
+  font-size: 22px;
+}
+
+.price .old {
+  font-size: 15px;
+  text-decoration: line-through;
+  margin-left: 1px;
+  display: inline-flex;  
+  align-items: center; 
+}
+
+.price .info-icon {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.advertise {
+  margin-top: 2px;
+  margin-bottom: 2px;
+  font-size: 13px;
+  color: #555;
+}
+
+/* bottom tags */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-top: 0px;
+  margin-bottom: 20px;
+}
+
+
+.tag.blue {
+  width: 170px;
+  height: 30px;
+  background: #1972B2;
+  color: white;
+  cursor: pointer;
+}
+
+.tag.blue .thumb-icon {
+  width: 30px;
+  height: 30px;
+  margin: -1px;
+}
+
+.tag.green-off {
+  width: 40px;
+  height: 30px;
+  background: #4caf50;
+  color: white;
+  cursor: pointer;
+}
+
+.tag.sign {
+  width: 170px;
+  height: 30px;
+  display: inline-block;
+  padding: 10px 8px;         
+  border: 1px solid #4caf50; 
+  border-radius: 20px;       
+  color: #4caf50;            
+  background: white;         
+  text-align: center;
+  cursor: pointer;
+}
+
+
