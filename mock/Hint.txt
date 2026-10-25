@@ -1,0 +1,127 @@
+(1)Get started, use a terminal that: 
+
+1.Create a work dir, then: git clone [git@nw-syd-gitlab.cseunsw.tech:COMP6080/25T3/students/z5556885/exam-sample.git]
+
+2.React init & start: in your repo folder:
+
+npm create vite@latest ./
+
+◇  Current directory is not empty. Please choose how to proceed:
+│  Ignore files and continue
+│
+◇  Select a framework:
+│  React
+│
+◇  Select a variant:
+│  JavaScript + React Compiler
+│
+◇  Use rolldown-vite (Experimental)?:
+│  No
+│
+◇  Install with npm and start now?
+│  Yes
+│
+➜  Local:   http://localhost:5174/
+Open it in your browser, that's your web page
+
+if your want to start it again:
+npm install
+npm run dev
+
+
+(2)What do you need to do in this exam?
+After init, Go find src, it will include:
+src/
+  main.jsx(ignore this)
+  App.css(ignore/delete this)
+
+  App.jsx(edit it)
+  index.css(edit it)
+
+Of course you should ignore default content change them and add these .jsx files
+
+  Header.jsx + header.css
+  Footer.jsx + footer.css
+  *pages(optional)/
+    Dashboard.jsx(1)
+    game1.jsx (2)
+    game2.jsx (3)
+    game3.jsx (4)
+
+So what do you need to do?
+I think you should at least finish in exam, which includes:
+Header.jsx
+Footer.jsx
+Dashboard.jsx(1) 
+game1.jsx (2) 
+
+[Part 1]: Layout Setup Document, Header, and Footer (10 marks)
+[Part 2]: Dashboard (12 marks)
+[Part 3]: Game 1 - Blanko (18 marks)
+
+
+-----------------------------------------------------------------------
+Another 20% mark is [responsiveness] 
+80%: Providing the features and functionality required at least one of desktop, tablet, or mobile.
+20%: Ensuring [responsiveness] on desktop, tablet, mobile
+Desktop testing will be done on a 1800px x 800px viewport size
+Tablet testing will be done on a 1200px x 500px viewport size
+Mobile testing will be done on a 600px x 500px viewport size
+-----------------------------------------------------------------------
+
+
+-----------------------------------------------------------------------
+(3)Layout: Document, Header, and Footer
+
+Document: Clean out & Change your [index.css]
+  The overall document/page should have a [margin] of 0. (0.5)
+  --> This is a margin format requirement in CSS
+  --> body {margin: 0}
+
+Header: header.jsx(html-like) + header.css
+Footer: footer.jsx(html-like) + footer.css
+
+All screens shall have a [header bar] that is:
+
+  80px high. (0.5)
+  Has a width that spans the full width of the viewport. (0.5)
+  Has property position: fixed such that no matter where the user scrolls the header is visible. (0.5)
+  Has a background colour of #eeeeee. (0.5)
+    [You need to know these are format requirement first]
+    [Do them in CSS, .header{height, width....}]
+
+  Contains a logo (you can use any image you'd like!) that:
+    
+    Is in the top left corner of the header bar. (0.5)
+      [Do this in header.jsx; define <img> first; then <nav>]
+
+    Has a margin of 15px on all sides. (0.5)
+    Has a size 50px x 50px. (0.5)
+      [CSS: .logo {margin; width; height}]
+
+  Contains a section for navigation that:
+    
+    For viewport widths over 800px, has text Home | Blanko | Slido | Tetro. (0.5)
+    For viewport widths less than or equal to 800px, has text H | B | S | T. (0.5)
+
+    
+    Has the text aligned on the right hand side of the header bar. (0.5)
+      [define css .header {justify-content: space-between;}]
+
+    Has the Home or H text linking to the page /; has the Blanko or B text linking to the page /blanko; has the Slido or S text linking to the page /slido; and has the Tetro or T text linking to the page /tetro. (1.5)
+
+      [Do this in header.jsx as: 
+        <a href="/blanko">Blanko</a>
+          {/*change url -> http://localhost:5173/blanko*/}
+      Then Do this in app.jsx; with path
+        else if (path === "/blanko") PageComponent = <Blanko />;
+        // http://localhost:5173/blanko → import Blanko from "./pages/Blanko.jsx";
+      ]
+
+
+-----------------------------------------------------------------------
+(4) Dashboard:
+This screen shall contain [two lines of text] that are centre aligned vertically and horizontally. 
+
+
+
