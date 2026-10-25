@@ -1,0 +1,13 @@
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+/* The overall body should have a margin of 0px. */
+body {
+  margin: 0;
+  padding: 0;
+}
+
+.main-body {
+
+}

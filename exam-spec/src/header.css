@@ -1,0 +1,72 @@
+body {
+  margin: 0;
+}
+
+/* navbar itself */
+.navbar {
+  position: fixed;
+  bottom: 0;       
+  left: 0;
+  width: 100%;
+  height: 100px;   
+  background: #333;
+  color: #fff;
+  padding: 0 10%;  
+
+  display: flex;
+  justify-content: space-between; 
+  align-items: center;
+
+  z-index: 1000;
+}
+
+/* logo */
+.logo {
+  width: 20px;
+  height: 20px;
+}
+
+/* each nav box */
+.nav-box {
+  flex: 1;                    
+  border: 1px solid #fff;     
+  padding: 5px;               
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;             
+}
+
+/* full text */
+.full-text {
+  display: inline;
+}
+
+/* short text */
+.short-text {
+  display: none;
+}
+
+/*  <1400px  */
+@media (max-width: 1400px) {
+  .navbar {
+    height: 80px;
+  }
+
+  .full-text {
+    display: none;
+  }
+  .short-text {
+    display: inline;
+  }
+}
+
+/* <800px */
+@media (max-width: 800px) {
+  .navbar {
+    height: 60px;
+  }
+
+}
